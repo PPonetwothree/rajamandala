@@ -9,6 +9,8 @@ from __future__ import annotations
 import json
 import time
 
+from pathlib import Path
+
 import pandas as pd
 
 from ._http import RAW, fetch
@@ -17,12 +19,9 @@ API = "https://comtradeapi.un.org/public/v1/preview/C/A/HS"
 CHINA = 156
 DIR = RAW / "comtrade"
 
-# Comtrade's M49-based codes that differ from the standard UN M49 numbers
-M49_OVERRIDES = {
-    842: "USA", 699: "IND", 251: "FRA", 757: "CHE", 579: "NOR",
-    490: "TWN",  # "Other Asia, n.e.s." in Chinese reporting is Taiwan
-    711: "ZAF", 381: "ITA", 58: "BEL", 891: "SCG",
-}
+REFERENCE = Path(__file__).resolve().parents[1] / "reference" / "comtrade_partners.csv"
+# Comtrade's own partner table (reference/partnerAreas.json) maps codes to ISO3; one fix:
+OVERRIDES = {490: "TWN"}  # "Other Asia, n.e.s." in Chinese reporting is Taiwan
 
 
 def download(years: range = range(2000, 2025)) -> None:
@@ -39,12 +38,11 @@ def download(years: range = range(2000, 2025)) -> None:
 
 
 def m49_to_iso3(codes: pd.Series) -> pd.Series:
-    import country_converter as coco
-
-    unique = [int(c) for c in codes.dropna().unique()]
-    conv = coco.CountryConverter().convert(unique, src="UNcode", to="ISO3", not_found=None)
-    mapping = dict(zip(unique, conv if isinstance(conv, list) else [conv]))
-    mapping.update(M49_OVERRIDES)
+    """Comtrade partner code -> ISO3. Groups and non-country codes map to missing."""
+    ref = pd.read_csv(REFERENCE, keep_default_na=False)
+    ref = ref[(ref["is_group"].astype(str) == "False") & (ref["iso3"].str.fullmatch(r"[A-Z]{3}"))]
+    mapping = dict(zip(ref["m49"].astype(int), ref["iso3"]))
+    mapping.update(OVERRIDES)
     return codes.map(mapping)
 
 

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from pathlib import Path
 
 import pandas as pd
 
@@ -10,6 +11,7 @@ from ._http import RAW, fetch
 
 API = "https://api.worldbank.org/v2/country/all/indicator"
 DIR = RAW / "worldbank"
+REFERENCE = Path(__file__).resolve().parents[1] / "reference" / "worldbank_countries.csv"
 INDICATORS = {
     "NY.GDP.MKTP.CD": "gdp_usd",
     "TM.VAL.MRCH.CD.WT": "merch_imports_usd",
@@ -34,8 +36,7 @@ def load() -> pd.DataFrame:
         )
         frames.append(df.set_index(["iso3", "year"]))
     d = pd.concat(frames, axis=1).reset_index()
-    # the API mixes in ~50 regional aggregates; keep real countries only
-    import country_converter as coco
-
-    real = set(coco.CountryConverter().data["ISO3"])
-    return d[d["iso3"].isin(real)].reset_index(drop=True)
+    # the API mixes in ~80 regional and income aggregates; keep the 217 economies
+    countries = pd.read_csv(REFERENCE, keep_default_na=False)
+    d = d[d["iso3"].isin(countries["iso3"])]
+    return d.merge(countries[["iso3", "region", "income"]], how="left").reset_index(drop=True)

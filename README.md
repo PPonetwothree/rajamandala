@@ -64,8 +64,8 @@ pytest
 | UN Comtrade (public API) | China's trade with every partner | 2000-2024 |
 | World Bank WDI | GDP, merchandise trade, population | 2000-2024 |
 
-Built so far: a panel of 215 countries x 25 years and a 4-layer network
-(economic, financial, infrastructure, diplomatic) with 462,265 edges.
+Built so far: a panel of 216 economies x 25 years and a 4-layer network
+(economic, financial, infrastructure, diplomatic) with 462,139 edges.
 
 ## First results
 
