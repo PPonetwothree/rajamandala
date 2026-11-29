@@ -21,7 +21,7 @@ Every indicator is a column of `data/processed/panel.parquet` (one row per count
 | diplomatic | `unga_vote_similarity` | UNGA vote agreement with China | share of votes agreeing, 0-1 | Voeten et al. UNGA voting data | 2000-2024 | 190 |
 | diplomatic | `recognizes_prc` | Recognizes Beijing rather than Taipei | 0/1 | Wikipedia, Foreign relations of Taiwan (reference/taiwan_recognition.csv) | 2000-2024 | 216 |
 | diplomatic | `high_level_visits` | Political visits in both directions (3-year sum; AidData) | count, 3-year sum | AidData Global Public Diplomacy 3.0 | 2010-2019 | 201 |
-| institutional | `shared_memberships` | Memberships of SCO, BRICS, AIIB, RCEP, FOCAC | count 0-5 | Wikipedia pages per organization (reference/memberships.csv) | 2000-2024 | 216 |
+| institutional | `shared_memberships` | Memberships of SCO, BRICS, AIIB, FOCAC (RCEP is ASEAN-centred, not counted) | count 0-5 | Wikipedia pages per organization (reference/memberships.csv) | 2000-2024 | 216 |
 | soft_power | `confucius_per_million` | Active Confucius Institutes per million people (AidData list) | per million people | AidData Global Public Diplomacy 3.0 (institute list) / WDI population | 2004-2024 | 216 |
 | soft_power | `students_in_china` | Students studying in China per million people (AidData) | per million people | AidData Global Public Diplomacy 3.0 / WDI population | 2010-2017 | 168 |
 | soft_power | `media_partnerships` | Chinese media content-sharing deals (5-year sum; AidData) | count, 5-year sum | AidData Global Public Diplomacy 3.0 | 2000-2021 | 201 |

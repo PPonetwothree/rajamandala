@@ -31,7 +31,7 @@ Pushing changes under `web/` redeploys it through `.github/workflows/pages.yml`.
 | Technology | Huawei/ZTE 5G contracts; safe-city deals; undersea cables |
 | Security | Arms imports from China; joint exercises |
 | Diplomatic | UN General Assembly vote similarity; high-level visits; partnership tier |
-| Institutional | Shared SCO, BRICS+, AIIB, RCEP, FOCAC memberships |
+| Institutional | Shared SCO, BRICS+, AIIB, FOCAC memberships (RCEP recorded but not counted: ASEAN-centred) |
 | Soft power | Confucius Institutes; students in China; media tone |
 
 ## Roadmap
@@ -79,6 +79,8 @@ python analysis/07_iv_loans_votes.py
 python analysis/08_synthetic_control.py   # about 10 minutes (placebo runs)
 python analysis/09_forecast.py
 python analysis/10_link_prediction.py
+python analysis/11_validation.py
+python analysis/12_case_studies.py
 pytest
 ```
 
@@ -93,7 +95,7 @@ pytest
 | SIPRI Arms Transfers Database | Major arms deliveries from China, the US and all suppliers | 2000-2024 |
 | World Bank WDI and International Debt Statistics | GDP, trade, population; public debt owed to China | 2000-2024 |
 | IMF Direct Investment Positions | FDI stock from China and from the US in every economy | 2009-2024 |
-| Memberships (`rajamandala/reference/memberships.csv`) | SCO, BRICS, AIIB, RCEP, FOCAC; NATO, major non-NATO allies | 2000-2025 |
+| Memberships (`rajamandala/reference/memberships.csv`) | SCO, BRICS, AIIB, FOCAC (and RCEP, not counted); NATO, major non-NATO allies | 2000-2025 |
 | Taiwan recognition (`rajamandala/reference/taiwan_recognition.csv`) | Every spell of recognizing Taipei | 2000-2025 |
 | NDU Chinese Military Diplomacy Database | Joint exercises with the PLA | **manual download** |
 | GDELT DOC API | Tone of each country's media coverage of China | **opt-in** |
@@ -130,8 +132,8 @@ Investment Tracker (now released only on request; IMF FDI data is used instead).
 All result files are in `analysis/results/`.
 
 **1. 2021 ranking** (all 8 dimensions; `ranking_2021.csv`). Pakistan, Cambodia, Guinea,
-Tajikistan and Côte d'Ivoire score highest. Russia is 26th, Brazil 51st, Australia 67th, India
-79th, Iran 92nd, the UK 145th and the US 147th of 213.
+Tajikistan and Côte d'Ivoire score highest. Russia is 24th, Brazil 50th, India 76th, Iran 90th,
+Australia 92nd, the UK 145th and the US 147th of 213.
 
 **2. Do Chinese loans buy UN votes?** (`01_loans_and_votes.md`) Countries that borrow more from
 China vote more like China, but when a given country's borrowing rises its voting does not
@@ -140,8 +142,9 @@ that are already aligned, rather than loans buying votes.
 
 **3. China vs US** (`03_china_vs_us.md`, the same 6 indicators for both: trade both ways, FDI,
 arms share, UN votes, memberships). In 2024, 50% of 201 countries sit closer to China than to
-the US. Sub-Saharan Africa tilts most to China; East Asia and the Pacific moved furthest toward
-China since 2012. Uzbekistan, Tajikistan and Russia shifted most toward China since 2000; new
+the US. Sub-Saharan Africa tilts most to China; the Middle East and North Africa, and East Asia and
+the Pacific, moved toward China since 2012. Uzbekistan, Russia and Tajikistan shifted most
+toward China since 2000; new
 NATO members (Lithuania, Slovakia) and newly designated US allies (Kuwait, Kenya, Qatar,
 Tunisia) shifted most toward the US. Changes over time use a trend score without FDI, which
 only starts in 2009.
@@ -158,7 +161,7 @@ rank correlation of at least 0.92 with the published 2021 ranking: data-driven (
 0.99, dropping any one dimension 0.98-0.99, min-max scaling instead of percentile ranks 0.92.
 Under 1,000 random near-equal weightings, every top-10 country stays in the top 20 in at least
 90% of draws; Pakistan's likely rank is 1-4. Letting any weighting happen (one dimension can take
-most of the weight) widens the intervals to a median of 63 places, so the exact rank of
+most of the weight) widens the intervals to a median of 64 places, so the exact rank of
 countries with uneven profiles depends on the weights. Ranks are stable year to year (0.95-0.99).
 
 **6. Voting blocs** (`06_network.md`, Phase 4) On the UN voting network (each country's five
@@ -184,9 +187,9 @@ but loans do not move votes.
 
 **8. Forecasting the China-US lean to 2027** (`09_forecast.md`) Gradient-boosted trees,
 tested out of time on 2022-2024. Honest verdict: no clear improvement on "no change" in average
-error (9.3 vs 9.5 points in the test years, 9.3 vs 8.7 in validation); its value is direction
-(right 64% of the time where a country moved by more than 2 points). 80% intervals are ±14.8
-points and covered 79% of test outcomes. Forecasts per country: `forecast_2027.csv`.
+error (8.9 vs 9.0 points in the test years, 9.4 vs 8.6 in validation); its value is direction
+(right 65% of the time where a country moved by more than 2 points). 80% intervals are ±14.8
+points and covered 81% of test outcomes. Forecasts per country: `forecast_2027.csv`.
 
 **9. Who will vote together next?** (`10_link_prediction.md`) Predicting which pairs join each
 other's five closest voting partners within five years: AUC 0.81 out of time (vote agreement
@@ -194,6 +197,22 @@ alone: 0.79). Likeliest new close partners for China: Somalia, Syria, Belarus, N
 Burundi; for the US: Hungary, Germany, Canada, France, Denmark. A graph neural network was
 planned, but with about 190 countries it would mostly overfit; this transparent model is the bar
 any later model must beat.
+
+**10. Validation** (`11_validation.md`, Phase 6) Against the Pardee Center's independent FBIC
+index of China's influence capacity (Harvard Dataverse, CC0), our ranking's rank correlation is
+0.71-0.76 since 2010 and 0.84 for China-minus-US in 2024; the two agree much less on *changes*
+(0.28 for 2010-2021), and 11 of the top 20 in 2021 are shared. They differ for clear reasons: FBIC
+counts the volume of interaction (Germany, the UK, Turkmenistan rank higher there), ours adds
+loans, infrastructure, telecoms, debt and soft power (small borrowers rank higher here). As a
+predictor, the 2015 index without memberships picked out later SCO and BRICS joiners (AUC 0.80,
+p = 0.002; Indonesia, Pakistan and Ethiopia ranked 6th, 10th and 14th of 205), and the index without
+recognition or votes anticipated switches from Taipei to Beijing (AUC 0.62).
+
+**11. Case studies** (`12_case_studies.md`) Pakistan (CPEC 2015, SCO 2017), Kenya (railway loan
+2014, US ally 2024) and Sri Lanka (Hambantota 2007) register clearly in the data. Two flaws they
+exposed were fixed (token arms deliveries; RCEP). Gaps that remain: AUKUS and the Quad are not yet
+US-side memberships, and diplomatic episodes (Cambodia's 2012 ASEAN chairmanship) barely move UN
+vote agreement.
 
 ## Data decisions
 
@@ -204,7 +223,12 @@ any later model must beat.
   out of rankings: Chinese "exports" and "loans" there are mostly ships registered under their flag.
 - **Countries outside AidData** (high-income) get 0 Chinese development finance, ports and
   telecom projects, flagged in `aiddata_covered`.
-- **Countries not in SIPRI** imported no major arms: their arms shares are 0.
+- **Countries not in SIPRI** imported no major arms: their arms shares are 0. Shares under 1% also
+  count as 0: a token delivery would otherwise outrank every country with none (found in the
+  Australia case study).
+- **RCEP is not counted as China-led.** It is an ASEAN-centred trade agreement that also includes
+  Japan, Australia and New Zealand; counting it pulled US allies toward China (also found in the
+  Australia case study).
 - **New states** (Timor-Leste, Montenegro, Kosovo, South Sudan) have no rows before independence.
 - **Minimum data.** A China index score needs at least 4 of 8 dimensions with data; the
   like-for-like China and US scores need 3 of 5.
@@ -233,5 +257,10 @@ any later model must beat.
 - **Phase 5 (causal, forecasts, links):** done; see results 4 and 7-9, and the dashboard's
   what-if tool. Text analysis of diplomatic language was dropped: GDELT, its data source, is
   rate-limited from the build environment (see "Two sources need a step by hand").
-- **Next, Phase 6:** validation against existing indices (Pardee FBIC, Lowy Asia Power Index),
-  country case studies, and a full rebuild from raw data in a fresh environment.
+- **Phase 6 (validation):** done; see results 10 and 11. Lowy's Asia Power Index measures each
+  country's own power rather than China's influence over it, so FBIC is the comparison used.
+  Expert review: send [docs/REVIEW_GUIDE.md](docs/REVIEW_GUIDE.md); log replies in
+  `docs/REVIEW_LOG.md`. Reproducibility: `bash tools/reproduce.sh <empty-dir>` rebuilds everything
+  from raw data in a fresh environment, and `python tools/compare_outputs.py . <dir>/rajamandala`
+  compares the results (see `docs/REPRODUCIBILITY.md`).
+- **Next:** Phase 7 (dashboard polish, an API if needed) and Phase 8 (paper, dataset DOI, launch).

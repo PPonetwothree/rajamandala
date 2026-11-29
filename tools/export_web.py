@@ -123,7 +123,8 @@ def findings(idx: pd.DataFrame, panel: pd.DataFrame) -> dict:
     res = ROOT / "analysis" / "results"
     phase5 = {k: json.loads((res / f).read_text()) for k, f in (
         ("iv", "07_iv_loans_votes.json"), ("synth", "08_synthetic_control.json"),
-        ("forecast", "09_forecast.json"), ("links", "10_link_prediction.json"))}
+        ("forecast", "09_forecast.json"), ("links", "10_link_prediction.json"),
+        ("validation", "11_validation.json"))}
 
     # Loans and votes: headline estimates, read from the analysis output
     lv = (ROOT / "analysis" / "results" / "01_loans_and_votes.md").read_text()

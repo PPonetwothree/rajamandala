@@ -32,6 +32,9 @@ YEARS = range(2000, 2025)
 ROLLING = 5  # loans, projects, arms: sums over the last 5 years
 AIDDATA_LAST_YEAR = 2021
 OPEN_REGISTRIES = {"MHL", "LBR", "PAN"}
+# Arms shares below this count as zero: a token delivery (e.g. Australia's 0.03% from China) would
+# otherwise outrank every country with none, because most countries import no arms from a given power.
+MIN_ARMS_SHARE = 0.01
 # states that became independent after 2000: no rows before independence
 STATE_SINCE = {"TLS": 2002, "MNE": 2006, "XKX": 2008, "SSD": 2011}
 
@@ -103,8 +106,9 @@ def arms_indicators(arms: pd.DataFrame, countries: pd.Index) -> pd.DataFrame:
     for c in ("tiv_from_china", "tiv_from_us", "tiv_total"):
         g[f"{c}_5y"] = _rolling_by_country(g, c)
     total = g["tiv_total_5y"].where(g["tiv_total_5y"] > 0)
-    g["arms_imports_china_share"] = (g["tiv_from_china_5y"] / total).fillna(0.0)
-    g["arms_imports_us_share"] = (g["tiv_from_us_5y"] / total).fillna(0.0)
+    for src in ("china", "us"):
+        share = (g[f"tiv_from_{src}_5y"] / total).fillna(0.0)
+        g[f"arms_imports_{src}_share"] = share.where(share >= MIN_ARMS_SHARE, 0.0)
     return g
 
 

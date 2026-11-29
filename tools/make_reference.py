@@ -100,7 +100,7 @@ def memberships(wb: dict[str, str]) -> pd.DataFrame:
     for _, r in t.iterrows():
         y = year(r["Effective"])
         if y:
-            add("RCEP", "china", r["Country"], y, url)
+            add("RCEP", "asean", r["Country"], y, url)  # ASEAN-centred, so not counted as China-led
 
     # BRICS: dates stated in the article text (no dated table)
     url = WP + "BRICS"

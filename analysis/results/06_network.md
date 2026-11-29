@@ -71,16 +71,16 @@ Rank correlation across countries between China dimension scores, 2021. High val
 
 |                |   economic |   financial |   infrastructure |   technology |   security |   diplomatic |   institutional |   soft_power |
 |:---------------|-----------:|------------:|-----------------:|-------------:|-----------:|-------------:|----------------:|-------------:|
-| economic       |       1    |        0.45 |             0.42 |         0.27 |       0.31 |         0.18 |            0.44 |         0.06 |
-| financial      |       0.45 |        1    |             0.75 |         0.52 |       0.45 |         0.21 |            0.49 |         0.13 |
-| infrastructure |       0.42 |        0.75 |             1    |         0.65 |       0.41 |         0.27 |            0.48 |         0.12 |
-| technology     |       0.27 |        0.52 |             0.65 |         1    |       0.3  |         0.23 |            0.42 |         0.08 |
-| security       |       0.31 |        0.45 |             0.41 |         0.3  |       1    |         0.25 |            0.41 |         0.04 |
-| diplomatic     |       0.18 |        0.21 |             0.27 |         0.23 |       0.25 |         1    |            0.07 |        -0.23 |
-| institutional  |       0.44 |        0.49 |             0.48 |         0.42 |       0.41 |         0.07 |            1    |         0.25 |
-| soft_power     |       0.06 |        0.13 |             0.12 |         0.08 |       0.04 |        -0.23 |            0.25 |         1    |
+| economic       |       1    |        0.45 |             0.42 |         0.27 |       0.32 |         0.18 |            0.44 |         0.06 |
+| financial      |       0.45 |        1    |             0.75 |         0.52 |       0.42 |         0.21 |            0.49 |         0.13 |
+| infrastructure |       0.42 |        0.75 |             1    |         0.65 |       0.38 |         0.27 |            0.48 |         0.12 |
+| technology     |       0.27 |        0.52 |             0.65 |         1    |       0.27 |         0.23 |            0.42 |         0.08 |
+| security       |       0.32 |        0.42 |             0.38 |         0.27 |       1    |         0.24 |            0.38 |         0.01 |
+| diplomatic     |       0.18 |        0.21 |             0.27 |         0.23 |       0.24 |         1    |            0.07 |        -0.23 |
+| institutional  |       0.44 |        0.49 |             0.48 |         0.42 |       0.38 |         0.07 |            1    |         0.25 |
+| soft_power     |       0.06 |        0.13 |             0.12 |         0.08 |       0.01 |        -0.23 |            0.25 |         1    |
 
-Strongest pairs: financial-infrastructure 0.75; infrastructure-technology 0.65; financial-technology 0.52. Weakest: economic-soft_power 0.06; security-soft_power 0.04; diplomatic-soft_power -0.23.
+Strongest pairs: financial-infrastructure 0.75; infrastructure-technology 0.65; financial-technology 0.52. Weakest: economic-soft_power 0.06; security-soft_power 0.01; diplomatic-soft_power -0.23.
 
 ## China's inner circle, 2021
 

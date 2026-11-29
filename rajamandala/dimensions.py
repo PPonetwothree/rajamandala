@@ -48,7 +48,7 @@ DIMENSIONS: dict[str, list[Indicator]] = {
         Indicator("high_level_visits", "Political visits in both directions (3-year sum; AidData)"),
     ],
     "institutional": [
-        Indicator("shared_memberships", "Memberships of SCO, BRICS, AIIB, RCEP, FOCAC"),
+        Indicator("shared_memberships", "Memberships of SCO, BRICS, AIIB, FOCAC (RCEP is ASEAN-centred, not counted)"),
     ],
     "soft_power": [
         Indicator("confucius_per_million", "Active Confucius Institutes per million people (AidData list)"),

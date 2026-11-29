@@ -34,6 +34,9 @@ def taiwan_panel(countries, years) -> pd.DataFrame:
 def membership_panel(countries, years, regions: pd.Series) -> pd.DataFrame:
     """Count of China-led and US-led memberships held in each year, one 0/1 column per organization.
 
+    Only organizations whose bloc is "china" or "us" in memberships.csv are counted; RCEP is kept as a
+    column (member_rcep) but is ASEAN-centred, so it counts toward neither.
+
     FOCAC (Forum on China-Africa Cooperation, founded 2000) is open to every African state with
     diplomatic ties to Beijing, so it is derived from region + Taiwan recognition.
     """

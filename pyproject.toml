@@ -17,8 +17,8 @@ tools = ["lxml>=5", "pycountry>=24"]  # tools/make_reference.py, tools/export_we
 requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
-[tool.setuptools]
-packages = ["rajamandala", "rajamandala.loaders"]
+[tool.setuptools.packages.find]
+include = ["rajamandala*"]
 
 [tool.setuptools.package-data]
 rajamandala = ["reference/*.csv"]

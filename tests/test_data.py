@@ -161,3 +161,12 @@ def test_dashboard_has_phase5_results():
         assert key in f, key
     assert f["iv"]["first_stage_f"] > 10
     assert set(f["synth"]) == {"imports_from_china_share", "loans_pct_gdp_3y", "china_vote_agree"}
+
+
+def test_validation_against_fbic():
+    v = ROOT / "analysis" / "results" / "11_validation.json"
+    if not v.exists():
+        pytest.skip("validation not run")
+    r = json.loads(v.read_text())
+    assert r["fbic_level"]["2024"] > 0.6  # converges with the independent FBIC index
+    assert r["accession_auc"] > 0.6

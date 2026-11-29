@@ -633,6 +633,14 @@
       ul.appendChild(li);
     }
     document.getElementById("generated").textContent = `Data exported ${meta.generated}.`;
+    const V = findings.validation;
+    const vp = document.getElementById("validation-text");
+    vp.replaceChildren(el("b", {}, "Validation. "), el("span", {},
+      `Against the Pardee Center's independent FBIC index of China's influence, the ranking's rank correlation is ` +
+      `${V.fbic_level["2024"].toFixed(2)} in 2024 (${V.fbic_relative["2024"].toFixed(2)} for China versus the US); the two agree ` +
+      `more on who is close to China than on who moved (${V.fbic_change.toFixed(2)} for 2010\u20132021 changes). ` +
+      `A high 2015 score, leaving memberships out, picked out later SCO and BRICS joiners (AUC ${V.accession_auc.toFixed(2)}). ` +
+      "Case studies (CPEC, Kenya's railway loan, Hambantota) register in the data; two flaws they exposed were fixed."));
   }
 
   // ---------- wiring ----------
