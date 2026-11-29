@@ -10,7 +10,7 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]
-analysis = ["statsmodels>=0.14", "tabulate>=0.9"]
+analysis = ["statsmodels>=0.14", "tabulate>=0.9", "linearmodels>=6.0", "scikit-learn>=1.4"]
 tools = ["lxml>=5", "pycountry>=24"]  # tools/make_reference.py, tools/export_web.py
 
 [build-system]

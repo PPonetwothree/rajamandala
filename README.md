@@ -75,6 +75,10 @@ python analysis/03_china_vs_us.py
 python analysis/04_taiwan_switches.py
 python analysis/05_sensitivity.py
 python analysis/06_network.py
+python analysis/07_iv_loans_votes.py
+python analysis/08_synthetic_control.py   # about 10 minutes (placebo runs)
+python analysis/09_forecast.py
+python analysis/10_link_prediction.py
 pytest
 ```
 
@@ -142,11 +146,12 @@ NATO members (Lithuania, Slovakia) and newly designated US allies (Kuwait, Kenya
 Tunisia) shifted most toward the US. Changes over time use a trend score without FDI, which
 only starts in 2009.
 
-**4. Switching recognition from Taipei to Beijing** (`04_taiwan_switches.md`, 17 switches
-2003-2021). Switchers already voted slightly more like China before switching, and that did not
-change. What changed was money and trade: Chinese loans went from about 0.9% of GDP a year below
-comparable countries to about average, and the share of imports from China roughly doubled
-relative to other countries, peaking three years after the switch.
+**4. Switching recognition from Taipei to Beijing** (`04_taiwan_switches.md` descriptive;
+`08_synthetic_control.md` causal). Each switcher was compared with a synthetic look-alike built
+from countries that always recognized Beijing. Chinese loans jump by about 1.8% of GDP a year
+after a switch (placebo p = 0.007). The rise in imports from China seen in the simple
+before/after comparison (+2.5 points) is not distinguishable from chance (p = 0.31), and UN
+voting does not change (p = 0.55). Money follows recognition; votes and trade do not measurably.
 
 **5. How robust is the ranking?** (`05_sensitivity.md`, Phase 3) Every alternative choice keeps a
 rank correlation of at least 0.92 with the published 2021 ranking: data-driven (PCA) weights
@@ -169,7 +174,26 @@ also tied by infrastructure (rank correlation 0.75) and telecoms (0.52), but muc
 votes (0.21). China's inner circle (top quarter on at least 5 of 8 dimensions, 2021): Guinea,
 Laos, Myanmar, Mozambique, Pakistan, Tajikistan, Uzbekistan.
 
-Results 1-6 are descriptive or associational; Phase 5 adds the causal designs.
+**7. Does Chinese lending cause closer voting?** (`07_iv_loans_votes.md`, Phase 5) An
+instrumental-variable test (China's foreign-exchange reserves two years earlier x how often a
+country borrows from China, after Dreher et al. 2021; first-stage F = 26.7) finds no effect of
+lending on agreement with China: -0.045 per log-point (95% CI -0.100 to +0.009), and +0.006
+(-0.086 to +0.098) with a separate trend for frequent borrowers. Together with result 2 and the
+Taiwan result: China lends to countries already aligned with it, and recognition brings loans,
+but loans do not move votes.
+
+**8. Forecasting the China-US lean to 2027** (`09_forecast.md`) Gradient-boosted trees,
+tested out of time on 2022-2024. Honest verdict: no clear improvement on "no change" in average
+error (9.3 vs 9.5 points in the test years, 9.3 vs 8.7 in validation); its value is direction
+(right 64% of the time where a country moved by more than 2 points). 80% intervals are ±14.8
+points and covered 79% of test outcomes. Forecasts per country: `forecast_2027.csv`.
+
+**9. Who will vote together next?** (`10_link_prediction.md`) Predicting which pairs join each
+other's five closest voting partners within five years: AUC 0.81 out of time (vote agreement
+alone: 0.79). Likeliest new close partners for China: Somalia, Syria, Belarus, Nicaragua,
+Burundi; for the US: Hungary, Germany, Canada, France, Denmark. A graph neural network was
+planned, but with about 190 countries it would mostly overfit; this transparent model is the bar
+any later model must beat.
 
 ## Data decisions
 
@@ -206,5 +230,8 @@ Results 1-6 are descriptive or associational; Phase 5 adds the causal designs.
   (regenerate with `python tools/data_dictionary.py`).
 - **Phase 3 (index):** done; see result 5.
 - **Phase 4 (networks):** done; see result 6.
-- **Next, Phase 5:** causal designs (an instrument for Chinese lending, synthetic controls for the
-  Taiwan switches), forecasting, and link prediction.
+- **Phase 5 (causal, forecasts, links):** done; see results 4 and 7-9, and the dashboard's
+  what-if tool. Text analysis of diplomatic language was dropped: GDELT, its data source, is
+  rate-limited from the build environment (see "Two sources need a step by hand").
+- **Next, Phase 6:** validation against existing indices (Pardee FBIC, Lowy Asia Power Index),
+  country case studies, and a full rebuild from raw data in a fresh environment.

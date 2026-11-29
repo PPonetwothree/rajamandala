@@ -175,3 +175,9 @@ table.data.compact th, table.data.compact td { white-space: normal; }
   .lede { font-size: 14px; }
   input[type="range"] { width: 120px; }
 }
+
+.whatif-grid { display: grid; grid-template-columns: max-content minmax(0, 1fr) 6ch; gap: 6px 12px; align-items: center; margin: 10px 0; font-size: 14px; max-width: 560px; }
+.whatif-grid input[type="range"] { width: 100%; }
+.whatif-grid input[disabled] { opacity: 0.35; }
+.whatif-grid output { color: var(--ink-2); }
+.whatif-out { font-weight: 600; margin: 4px 0 8px; font-variant-numeric: tabular-nums; }

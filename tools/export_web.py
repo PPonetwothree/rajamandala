@@ -120,6 +120,10 @@ def findings(idx: pd.DataFrame, panel: pd.DataFrame) -> dict:
     blocs = {int(y): {r.iso3: [round(r.with_china, 2), round(r.with_us, 2)] for r in g.itertuples()}
              for y, g in vb.groupby("year")}
     net = json.loads((ROOT / "analysis" / "results" / "06_network.json").read_text())
+    res = ROOT / "analysis" / "results"
+    phase5 = {k: json.loads((res / f).read_text()) for k, f in (
+        ("iv", "07_iv_loans_votes.json"), ("synth", "08_synthetic_control.json"),
+        ("forecast", "09_forecast.json"), ("links", "10_link_prediction.json"))}
 
     # Loans and votes: headline estimates, read from the analysis output
     lv = (ROOT / "analysis" / "results" / "01_loans_and_votes.md").read_text()
@@ -131,6 +135,7 @@ def findings(idx: pd.DataFrame, panel: pd.DataFrame) -> dict:
         "rank_intervals_2021": intervals,
         "blocs": blocs,
         "network": net,
+        **phase5,
     }
 
 

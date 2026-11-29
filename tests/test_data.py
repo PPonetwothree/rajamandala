@@ -150,3 +150,14 @@ def test_dashboard_headline_matches_analysis(idx):
     shown = json.loads(data.read_text())["share_closer_to_china"]["2024"]
     rel = idx[(idx["year"] == 2024) & (idx["iso3"] != "USA")]["relative"].dropna()
     assert shown == pytest.approx((rel > 0).mean(), abs=0.001)
+
+
+def test_dashboard_has_phase5_results():
+    data = ROOT / "web" / "data" / "findings.json"
+    if not data.exists():
+        pytest.skip("dashboard data not exported")
+    f = json.loads(data.read_text())
+    for key in ("iv", "synth", "forecast", "links"):
+        assert key in f, key
+    assert f["iv"]["first_stage_f"] > 10
+    assert set(f["synth"]) == {"imports_from_china_share", "loans_pct_gdp_3y", "china_vote_agree"}

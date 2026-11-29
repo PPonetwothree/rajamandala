@@ -277,11 +277,48 @@
     const s = val(iso, y, "score"), rel = val(iso, y, "relative");
     const parts = [s != null ? `China Influence Index ${fmt1(s)} in ${y}` : `No index score in ${y}`];
     if (rel != null) parts.push(`${fmtSigned(rel)} China vs US (${rel > 0 ? "closer to China" : "closer to the US"})`);
-    document.getElementById("profile-sub").textContent = parts.join(" · ");
+    const fc = findings.forecast.forecast[iso];
+    if (fc) parts.push(`2027 forecast ${fmtSigned(fc[1])} (80% range ${fmtSigned(fc[2])} to ${fmtSigned(fc[3])}, trend score)`);
+    document.getElementById("profile-sub").textContent = parts.join(" \u00b7 ");
     document.getElementById("dims-caption").textContent = `Dimension scores, ${y} (0–100, percentile-based)`;
     renderDims(iso, y);
+    renderWhatIf(iso, y);
     renderLines(iso);
     renderProfileTable(iso);
+  }
+
+  // What if: move a dimension and see the index and rank (equal-weight mean of dimensions)
+  function renderWhatIf(iso, y) {
+    const box = document.getElementById("whatif");
+    box.replaceChildren();
+    const base = Object.fromEntries(DIMS.map((d) => [d, val(iso, y, d)]));
+    const present = DIMS.filter((d) => base[d] != null);
+    const others = Object.keys(index).filter((c) => c !== iso && val(c, y, "score") != null).map((c) => val(c, y, "score"));
+    if (present.length < 4) { box.appendChild(el("p", { class: "note" }, "Not enough dimensions with data this year.")); return; }
+    const out = el("p", { class: "whatif-out" });
+    const sliders = {};
+    const update = () => {
+      const vals = present.map((d) => +sliders[d].value);
+      const score = d3.mean(vals);
+      const rank = 1 + others.filter((v) => v > score).length;
+      const was = val(iso, y, "score"), wasRank = 1 + others.filter((v) => v > was).length;
+      out.textContent = `Index ${fmt1(score)} (now ${fmt1(was)}) \u00b7 rank ${rank} of ${others.length + 1} (now ${wasRank})`;
+      present.forEach((d) => { sliders[d].nextSibling.textContent = Math.round(sliders[d].value); });
+    };
+    const grid = el("div", { class: "whatif-grid" });
+    for (const d of DIMS) {
+      const id = `wi-${d}`;
+      const lab = el("label", { for: id }, DIM_LABELS[d]);
+      const input = el("input", { type: "range", id, min: 0, max: 100, step: 1, value: base[d] == null ? 0 : Math.round(base[d]) });
+      const v = el("output", { for: id }, base[d] == null ? "no data" : String(Math.round(base[d])));
+      if (base[d] == null) input.disabled = true;
+      else { sliders[d] = input; input.addEventListener("input", update); }
+      grid.append(lab, input, v);
+    }
+    const reset = el("button", { type: "button", class: "ghost" }, "Reset");
+    reset.addEventListener("click", () => renderWhatIf(iso, y));
+    box.append(grid, out, reset);
+    update();
   }
 
   function renderDims(iso, y) {
@@ -470,6 +507,11 @@
     legend.replaceChildren();
     const key = (label, color) => { const k = el("span", { class: "key" }); const s = el("span", { class: "swatch-dot" }); s.style.background = color; k.append(s, el("span", {}, label)); legend.appendChild(k); };
     key("Closer to the US", C.div(-40)); key("Even", C.div(0)); key("Closer to China", C.div(40)); key("No score", C.none);
+    const L = findings.links;
+    const next = document.getElementById("net-next");
+    next.textContent = `Likeliest new close voting partners after 2024 (link prediction, AUC ${L.scores["model (all signals)"].auc.toFixed(2)}): ` +
+      `China \u2014 ${L.china_next.slice(0, 5).map((x) => name(x[0])).join(", ")}; ` +
+      `US \u2014 ${L.us_next.slice(0, 5).map((x) => name(x[0])).join(", ")}.`;
   }
 
   // ---------- findings ----------
@@ -487,12 +529,21 @@
     lines.slice(1).forEach((l) => { const c = cells(l); const tr = b.insertRow(); keep.forEach((i) => { tr.insertCell().textContent = c[i]; }); });
     const wrap = el("div", { class: "table-scroll" }); wrap.appendChild(table);
     box.appendChild(wrap);
+    const iv = findings.iv, f4 = (v) => (v > 0 ? "+" : "") + v.toFixed(3);
+    const note = el("p", { class: "note" },
+      `Causal test (instrument: China's foreign-exchange reserves \u00d7 how often a country borrows, first-stage F = ${iv.first_stage_f}): ` +
+      `effect on agreement with China ${f4(iv.votes_china.b)} (95% CI ${f4(iv.votes_china.lo)} to ${f4(iv.votes_china.hi)}); ` +
+      `with a separate trend for frequent borrowers ${f4(iv.votes_china_trend.b)} (${f4(iv.votes_china_trend.lo)} to ${f4(iv.votes_china_trend.hi)}). ` +
+      "Neither shows lending raising agreement with China.");
+    note.style.marginTop = "10px";
+    box.appendChild(note);
   }
 
-  const TW = findings.taiwan;
-  const twOrder = ["imports_from_china_share", "loans_pct_gdp", "china_vote_agree"];
-  const twShort = { imports_from_china_share: "Imports from China", loans_pct_gdp: "Chinese loans", china_vote_agree: "UN votes" };
-  let twSel = "imports_from_china_share";
+  // Taiwan switches: synthetic-control gaps (analysis/08_synthetic_control.py)
+  const SC = findings.synth;
+  const twOrder = ["loans_pct_gdp_3y", "imports_from_china_share", "china_vote_agree"];
+  const twShort = { imports_from_china_share: "Imports from China", loans_pct_gdp_3y: "Chinese loans", china_vote_agree: "UN votes" };
+  let twSel = "loans_pct_gdp_3y";
   const twToggle = document.getElementById("tw-toggle");
   twOrder.forEach((o) => {
     const b = el("button", { type: "button", role: "radio", "aria-checked": String(o === twSel) }, twShort[o]);
@@ -500,21 +551,24 @@
     twToggle.appendChild(b);
   });
   function renderTaiwan() {
-    const s = TW.series[twSel];
-    const scale = twSel === "imports_from_china_share" ? 100 : 1;
-    const unit = { imports_from_china_share: " pp", loans_pct_gdp: " pp of GDP", china_vote_agree: "" }[twSel];
-    const pts = s.k.map((k, i) => [k, s.mean[i] == null ? null : s.mean[i] * scale, `${s.n[i]} countries`]);
-    const vals = pts.map((p) => p[1]).filter((v) => v != null);
+    const s = SC[twSel];
+    const unit = s.unit ? " " + s.unit : "";
+    const dp = twSel === "china_vote_agree" ? 3 : 1;
+    const f = (v) => (v > 0 ? "+" : "") + d3.format(`.${dp}f`)(v);
+    const pts = s.k.map((k, i) => [k, s.gap[i]]);
+    const vals = pts.map((p) => p[1]);
     const lo = Math.min(0, d3.min(vals)), hi = Math.max(0, d3.max(vals));
     const pad = (hi - lo) * 0.1 || 0.01;
+    const sig = s.p < 0.05 ? "a clear effect" : "not distinguishable from chance";
     document.getElementById("tw-sub").textContent =
-      `${TW.switches.length} countries switched 2003–2021. Difference from countries that never recognized Taipei, by years before and after the switch.`;
-    const dp = twSel === "china_vote_agree" ? 3 : 1;
+      `Gap between ${s.n} switching countries and synthetic look-alikes built from countries that always recognized Beijing. ` +
+      `${s.label}: average ${f(s.effect)}${unit} after the switch (placebo p = ${s.p.toFixed(3)}, ${sig}).` +
+      (twSel === "loans_pct_gdp_3y" ? " Loan data end in 2021, so years +3 to +5 cover only the earlier switchers." : "");
     lineChart(document.getElementById("tw-svg"), {
-      series: [{ name: s.label, color: C.china, points: pts, dots: true }],
-      xDomain: [-5, 5], yDomain: [lo - pad, hi + pad],
-      xTicks: widthOf(document.getElementById("tw-svg").parentNode) < 480 ? [-4, -2, 0, 2, 4] : d3.range(-5, 6),
-      yFmt: (v, full) => (v > 0 ? "+" : "") + d3.format(`.${dp}f`)(v) + (full ? unit : ""), xFmt: (k) => (k === 0 ? "switch" : k > 0 ? `+${k}` : String(k)),
+      series: [{ name: "Switchers minus look-alikes", color: C.china, points: pts, dots: true }],
+      xDomain: [-6, 5], yDomain: [lo - pad, hi + pad],
+      xTicks: widthOf(document.getElementById("tw-svg").parentNode) < 480 ? [-6, -3, 0, 3] : d3.range(-6, 6),
+      yFmt: (v, full) => f(v) + (full ? unit : ""), xFmt: (k) => (k === 0 ? "switch" : k > 0 ? `+${k}` : String(k)),
       title: (k) => (k === 0 ? "Switch year" : `${Math.abs(k)} year${Math.abs(k) > 1 ? "s" : ""} ${k < 0 ? "before" : "after"}`),
       zeroLine: true,
     });

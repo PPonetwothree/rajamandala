@@ -17,6 +17,7 @@ INDICATORS = {
     "TM.VAL.MRCH.CD.WT": "merch_imports_usd",
     "TX.VAL.MRCH.CD.WT": "merch_exports_usd",
     "SP.POP.TOTL": "population",
+    "FI.RES.TOTL.CD": "reserves_usd",  # China's reserves drive the lending instrument (Phase 5)
 }
 
 
