@@ -1,0 +1,10 @@
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.venv/
+.env
+data/raw/*
+!data/raw/.gitkeep
+data/processed/
+*.duckdb
+node_modules/
