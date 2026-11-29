@@ -3,17 +3,21 @@ name = "rajamandala"
 version = "0.1.0"
 description = "A China Influence Index built on a multilayer network of states"
 requires-python = ">=3.11"
-dependencies = ["pandas>=2.0", "numpy>=1.26", "networkx>=3.2", "scipy>=1.11"]
+dependencies = [
+    "pandas>=2.0", "numpy>=1.26", "networkx>=3.2", "scipy>=1.11",
+    "pyarrow>=15", "openpyxl>=3.1", "country_converter>=1.2",
+]
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]
+analysis = ["statsmodels>=0.14"]
 
 [build-system]
 requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools]
-packages = ["rajamandala"]
+packages = ["rajamandala", "rajamandala.loaders"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

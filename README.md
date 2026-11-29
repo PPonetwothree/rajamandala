@@ -36,28 +36,59 @@ Phases 0–4 are the minimum version. The full plan is in [docs/PLAN.md](docs/PL
 ## Repository layout
 
 ```
-rajamandala/   core library: dimensions, index scoring, network analytics, source registry
-pipeline/      loaders that download raw data (Phase 1)
-data/raw/      untouched downloads (not committed)
-analysis/      notebooks, one per research question (Phase 4-5)
-api/           FastAPI service (Phase 7)
-web/           React dashboard (Phase 7)
-paper/         the write-up (Phase 8)
-tests/         pytest suite
+rajamandala/            core library: dimensions, index scoring, network analytics
+rajamandala/loaders/    one module per source: download() raw files, load() tidy table
+rajamandala/build.py    raw files -> data/processed/{panel,edges,index}.parquet
+data/raw/               untouched downloads (not committed)
+analysis/               one script per research question; results in analysis/results/
+api/  web/  paper/      Phases 7-8
+tests/                  pytest suite
 ```
 
 ## Quick start
 
 ```bash
-pip install -e ".[dev]"
+pip install -e ".[dev,analysis]"
+python -m rajamandala.build              # downloads ~200 MB, then builds (about 5 minutes)
+python analysis/01_loans_and_votes.py
+python analysis/02_ranking.py
 pytest
 ```
 
-```python
-from rajamandala.index import build_index, monte_carlo_ranks
-scores = build_index(panel, scheme="pca")   # panel: iso3, year, one column per indicator
-```
+## Data loaded so far (Phase 1)
+
+| Source | Gives | Years |
+| --- | --- | --- |
+| UN General Assembly voting (Voeten et al., Harvard Dataverse) | Vote agreement for every pair of countries | 2000-2024 |
+| AidData Global Chinese Development Finance 3.0 | 20,985 Chinese loans and grants | 2000-2021 |
+| UN Comtrade (public API) | China's trade with every partner | 2000-2024 |
+| World Bank WDI | GDP, merchandise trade, population | 2000-2024 |
+
+Built so far: a panel of 215 countries x 25 years and a 4-layer network
+(economic, financial, infrastructure, diplomatic) with 462,265 edges.
+
+## First results
+
+**2021 ranking** (4 of 8 dimensions; full table in `analysis/results/ranking_2021.csv`):
+Cambodia, Laos, Tajikistan, Guinea and Pakistan score highest; Russia is 26th, Iran 31st,
+India 100th, and the US and UK are near the bottom.
+
+**Do Chinese loans buy UN votes?** Countries that borrow more from China do vote more like
+China. But when a given country's borrowing rises, its voting does not follow (country
+fixed effects, 135 countries, 2001-2021). This fits China lending to countries that are
+already aligned, rather than loans buying votes. Details: `analysis/results/01_loans_and_votes.md`.
+
+## Data decisions
+
+- **Rank normalization.** Each indicator is a percentile rank within its year, so one
+  extreme value cannot squash every other country.
+- **Open ship registries** (Marshall Islands, Liberia, Panama) are kept in the data but left
+  out of rankings: Chinese "exports" and "loans" there are mostly ships registered under their flag.
+- **Countries outside AidData** (high-income) get 0 Chinese development finance, flagged
+  in `aiddata_covered`.
+- **Trade is mirror data**: China reports both directions, so every country is measured the same way.
 
 ## Status
 
-Phase 0. The index and network modules work and are tested on synthetic data; real data loaders come next.
+Phase 1 in progress: 4 of about 16 sources loaded. Next: SIPRI arms transfers, memberships,
+Taiwan recognition switches, then the US index.

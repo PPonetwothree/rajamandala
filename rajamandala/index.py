@@ -12,22 +12,32 @@ import pandas as pd
 from .dimensions import DIMENSIONS
 
 
-def normalize(panel: pd.DataFrame) -> pd.DataFrame:
-    """Min-max normalize every indicator to 0-1 within each year.
+def normalize(panel: pd.DataFrame, method: str = "rank") -> pd.DataFrame:
+    """Scale every indicator to 0-1 within each year. Missing values stay missing.
 
-    Skewed indicators are logged first. Missing values stay missing.
+    method="rank" (default): percentile rank, robust to outliers; ties share the lowest rank,
+    so countries at 0 (e.g. no Chinese loans) score 0.
+    method="minmax": min-max after a log transform for skewed indicators.
     """
+    if method not in ("rank", "minmax"):
+        raise ValueError(f"unknown normalization: {method}")
     out = panel[["iso3", "year"]].copy()
     for inds in DIMENSIONS.values():
         for ind in inds:
             if ind.name not in panel:
                 continue
             col = panel[ind.name].astype(float)
-            if ind.log_transform:
-                col = np.log1p(col.clip(lower=0))
             grouped = col.groupby(panel["year"])
-            lo, hi = grouped.transform("min"), grouped.transform("max")
-            scaled = (col - lo) / (hi - lo).replace(0, np.nan)
+            if method == "rank":
+                r = grouped.rank(method="min")
+                n = grouped.transform("count")
+                scaled = (r - 1) / (n - 1).replace(0, np.nan)
+            else:
+                if ind.log_transform:
+                    col = np.log1p(col.clip(lower=0))
+                    grouped = col.groupby(panel["year"])
+                lo, hi = grouped.transform("min"), grouped.transform("max")
+                scaled = (col - lo) / (hi - lo).replace(0, np.nan)
             if not ind.higher_is_more_influence:
                 scaled = 1 - scaled
             out[ind.name] = scaled
@@ -93,9 +103,14 @@ def monte_carlo_ranks(
     ).sort_values("rank_median", ignore_index=True)
 
 
-def build_index(panel: pd.DataFrame, scheme: str = "equal") -> pd.DataFrame:
-    """End to end: raw indicators -> dimension scores + composite score."""
-    dims = dimension_scores(normalize(panel))
+def build_index(panel: pd.DataFrame, scheme: str = "equal", normalization: str = "rank") -> pd.DataFrame:
+    """End to end: raw indicators -> dimension scores + composite score.
+
+    Rows flagged ``open_registry`` are dropped before scoring so they cannot distort ranks.
+    """
+    if "open_registry" in panel:
+        panel = panel[~panel["open_registry"]]
+    dims = dimension_scores(normalize(panel, normalization))
     if scheme == "equal":
         weights = None
     elif scheme == "pca":
