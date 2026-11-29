@@ -73,3 +73,12 @@ def test_network(edges):
     blocs = communities(g)
     assert blocs["CHN"] == blocs["PAK"] != blocs["USA"]
     assert layer_overlap(layers["financial"], layers["diplomatic"]) == pytest.approx(1 / 5)
+
+
+def test_min_dims_blanks_thin_rows():
+    import pandas as pd
+    from rajamandala.index import composite
+
+    dims = pd.DataFrame({"iso3": ["A", "B"], "year": 2021, "economic": [0.5, 0.5], "security": [0.5, None]})
+    out = composite(dims, min_dims=2)
+    assert out["score"].notna().tolist() == [True, False]
