@@ -145,6 +145,7 @@ svg .crosshair { stroke: var(--axis); stroke-width: 1; }
 .findings article.wide { grid-column: 1 / -1; }
 .findings p { margin: 0 0 10px; color: var(--ink-2); font-size: 14px; }
 #lv-table table { font-size: 13px; }
+.bloc-text p { color: var(--ink); margin: 0 0 8px; font-size: 14px; max-width: 95ch; }
 table.data.compact th, table.data.compact td { white-space: normal; }
 
 .prose p { max-width: 80ch; }

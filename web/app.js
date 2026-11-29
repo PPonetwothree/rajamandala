@@ -200,13 +200,19 @@
   search.addEventListener("input", renderRanking);
   let sortKey = "score", sortDir = -1;
   const rankCols = [
-    ["rank", "#"], ["name", "Country"], ["score", "Index"], ...DIMS.map((d) => [d, DIM_LABELS[d]]), ["relative", "China vs US"],
+    ["rank", "#"], ["name", "Country"], ["score", "Index"], ["interval", "Likely rank"], ...DIMS.map((d) => [d, DIM_LABELS[d]]), ["relative", "China vs US"],
   ];
   function renderRanking() {
     const y = state.year, q = search.value.trim().toLowerCase();
     let rows = Object.keys(index).filter((c) => val(c, y, "score") != null).map((c) => ({ iso: c, name: name(c), score: val(c, y, "score") }));
     rows.sort((a, b) => b.score - a.score).forEach((r, i) => { r.rank = i + 1; });
-    rows.forEach((r) => { DIMS.forEach((d) => { r[d] = val(r.iso, y, d); }); r.relative = val(r.iso, y, "relative"); });
+    const iv = y === DEFAULT_YEAR ? findings.rank_intervals_2021 : {};
+    rows.forEach((r) => {
+      DIMS.forEach((d) => { r[d] = val(r.iso, y, d); });
+      r.relative = val(r.iso, y, "relative");
+      r.iv = iv[r.iso] || null;
+      r.interval = r.iv ? r.iv[0] + r.iv[1] / 1000 : null; // sort by best likely rank
+    });
     rows.sort((a, b) => {
       const A = a[sortKey], B = b[sortKey];
       if (A == null) return 1; if (B == null) return -1;
@@ -240,6 +246,9 @@
       track.appendChild(bar);
       wrap.append(el("span", {}, fmt1(r.score)), track);
       sc.appendChild(wrap);
+      const ic = tr.insertCell();
+      ic.textContent = r.iv ? (r.iv[0] === r.iv[1] ? String(r.iv[0]) : `${r.iv[0]}–${r.iv[1]}`) : "–";
+      if (r.iv) ic.title = "Rank in 90% of 1,000 random near-equal weightings";
       for (const d of DIMS) tr.insertCell().textContent = r[d] == null ? "–" : Math.round(r[d]);
       const rc = tr.insertCell();
       if (r.relative == null) rc.textContent = "–";
@@ -445,6 +454,13 @@
           const n = document.createElement("div"); n.className = "t-title"; n.style.marginTop = "4px";
           n.textContent = "Votes most like: " + partners.slice(0, 6).map(name).join(", ");
           t.appendChild(n);
+          const b = (findings.blocs[y] || {})[d.id];
+          if (b && d.id !== "CHN" && d.id !== "USA") {
+            const m = document.createElement("div"); m.className = "t-title";
+            m.textContent = b[0] >= 0.5 ? `In China's voting bloc (${Math.round(b[0] * 100)}% of runs)`
+              : b[1] >= 0.5 ? `In the US voting bloc (${Math.round(b[1] * 100)}% of runs)` : "In neither power's voting bloc";
+            t.appendChild(m);
+          }
         });
       })
       .on("pointerleave blur", hideTip)
@@ -504,6 +520,19 @@
     });
   }
 
+  function renderBlocs() {
+    const N = findings.network;
+    const list = (ids) => ids.filter((c) => c !== "CHN").map(name).join(", ");
+    const p = document.getElementById("bloc-text");
+    p.replaceChildren();
+    const add = (label, text) => { const d = el("p"); d.append(el("b", {}, label + " "), el("span", {}, text)); p.appendChild(d); };
+    const b16 = N.between_blocs["2016"], b24 = N.between_blocs["2024"];
+    add(`In China's bloc, 2024 (${N.china_bloc["2024"].length - 1} countries):`, list(N.china_bloc["2024"]) + ".");
+    add("Most consistently with China, 2000–2024:", list(N.most_consistent) + ".");
+    add("Joined since the 2000s:", list(N.joined) + ". Left: " + list(N.left) + ".");
+    add("Polarization:", `the two blocs agreed on ${Math.round(b16 * 100)}% of votes in 2016 and ${Math.round(b24 * 100)}% in 2024. Since 2020 Europe and Japan vote with the US bloc in every run; before, they often formed their own.`);
+  }
+
   function renderRegions() {
     const regs = Object.entries(findings.by_region).map(([r, ys]) => ({ r, a: ys["2000"], b: ys["2024"] }))
       .filter((d) => d.a != null && d.b != null).sort((p, q) => q.b - p.b);
@@ -559,7 +588,7 @@
   }
   function renderAll() {
     renderKpis(); renderMap(); renderRanking(); renderProfile(); renderNetwork();
-    renderLoansVotes(); renderTaiwan(); renderRegions(); renderMethod();
+    renderLoansVotes(); renderTaiwan(); renderBlocs(); renderRegions(); renderMethod();
   }
   renderAll();
   let resizeTimer;

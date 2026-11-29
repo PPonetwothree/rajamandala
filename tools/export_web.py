@@ -94,8 +94,9 @@ def findings(idx: pd.DataFrame, panel: pd.DataFrame) -> dict:
         region: {int(y): v for y, v in zip(g["year"], g["relative_trend"])}
         for region, g in reg.groupby("region")
     }
-    share_china = (d.assign(c=d["relative"] > 0).dropna(subset=["relative"])
-                   .groupby("year")["c"].mean().round(3))
+    # same country set as analysis/03_china_vs_us.py: every scored country except the US
+    rel = idx[(idx["iso3"] != "USA")].dropna(subset=["relative"])
+    share_china = rel.assign(c=rel["relative"] > 0).groupby("year")["c"].mean().round(3)
 
     # Taiwan switches event study (reuses analysis/04_taiwan_switches.py)
     spec = importlib.util.spec_from_file_location("ts", ROOT / "analysis" / "04_taiwan_switches.py")
@@ -112,6 +113,14 @@ def findings(idx: pd.DataFrame, panel: pd.DataFrame) -> dict:
         },
     }
 
+    # Phase 3: rank intervals (near-equal random weights), Phase 4: voting blocs
+    iv = pd.read_csv(ROOT / "analysis" / "results" / "ranking_2021_intervals.csv")
+    intervals = {r.iso3: [int(r.rank_p05), int(r.rank_p95)] for r in iv.itertuples()}
+    vb = pd.read_csv(ROOT / "analysis" / "results" / "voting_blocs.csv")
+    blocs = {int(y): {r.iso3: [round(r.with_china, 2), round(r.with_us, 2)] for r in g.itertuples()}
+             for y, g in vb.groupby("year")}
+    net = json.loads((ROOT / "analysis" / "results" / "06_network.json").read_text())
+
     # Loans and votes: headline estimates, read from the analysis output
     lv = (ROOT / "analysis" / "results" / "01_loans_and_votes.md").read_text()
     return {
@@ -119,6 +128,9 @@ def findings(idx: pd.DataFrame, panel: pd.DataFrame) -> dict:
         "share_closer_to_china": {int(y): v for y, v in share_china.items()},
         "taiwan": taiwan,
         "loans_votes_md": lv,
+        "rank_intervals_2021": intervals,
+        "blocs": blocs,
+        "network": net,
     }
 
 

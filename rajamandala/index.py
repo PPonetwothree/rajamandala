@@ -93,16 +93,22 @@ def composite(
 
 
 def monte_carlo_ranks(
-    dims: pd.DataFrame, year: int, n: int = 1000, seed: int = 0, spec: Spec = DIMENSIONS
+    dims: pd.DataFrame, year: int, n: int = 1000, seed: int = 0, spec: Spec = DIMENSIONS, min_dims: int = 1,
+    alpha: float = 1.0,
 ) -> pd.DataFrame:
-    """Rank ranges under random Dirichlet weights: rank as an interval, not one number."""
+    """Rank ranges under random Dirichlet(alpha) weights: rank as an interval, not one number.
+
+    alpha=1 lets any weighting happen (one dimension can take most of the weight); larger alpha
+    keeps weights closer to equal (alpha=5 keeps each of 8 weights mostly within 0.05-0.25).
+    """
     rng = np.random.default_rng(seed)
     cols = [c for c in spec if c in dims and dims[c].notna().any()]
     d = dims[dims["year"] == year].reset_index(drop=True)
+    d = d[d[cols].notna().sum(axis=1) >= min_dims].reset_index(drop=True)
     ranks = np.empty((n, len(d)))
     for k in range(n):
-        w = pd.Series(rng.dirichlet(np.ones(len(cols))), index=cols)
-        s = composite(d, w, spec)["score"]
+        w = pd.Series(rng.dirichlet(np.full(len(cols), alpha)), index=cols)
+        s = composite(d, w, spec, min_dims)["score"]
         ranks[k] = s.rank(ascending=False, method="min").to_numpy()
     return pd.DataFrame(
         {

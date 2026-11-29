@@ -82,3 +82,14 @@ def test_min_dims_blanks_thin_rows():
     dims = pd.DataFrame({"iso3": ["A", "B"], "year": 2021, "economic": [0.5, 0.5], "security": [0.5, None]})
     out = composite(dims, min_dims=2)
     assert out["score"].notna().tolist() == [True, False]
+
+
+def test_backbone_and_rand_index():
+    from rajamandala.network import adjusted_rand, top_k_backbone
+
+    pairs = pd.DataFrame({"source": ["A", "A", "B", "C"], "target": ["B", "C", "C", "D"], "weight": [0.9, 0.2, 0.8, 0.7]})
+    g = top_k_backbone(pairs, k=1)
+    # each node keeps its single closest partner: A-B, B-A, C-B (0.8 > 0.7), D-C
+    assert set(map(frozenset, g.edges())) == {frozenset("AB"), frozenset("BC"), frozenset("CD")}
+    assert adjusted_rand({"a": 1, "b": 1, "c": 2}, {"a": 5, "b": 5, "c": 9}) == pytest.approx(1.0)
+    assert adjusted_rand({"a": 1, "b": 1, "c": 2, "d": 2}, {"a": 1, "b": 2, "c": 1, "d": 2}) < 0.1

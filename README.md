@@ -73,6 +73,8 @@ python analysis/01_loans_and_votes.py
 python analysis/02_ranking.py
 python analysis/03_china_vs_us.py
 python analysis/04_taiwan_switches.py
+python analysis/05_sensitivity.py
+python analysis/06_network.py
 pytest
 ```
 
@@ -146,7 +148,28 @@ change. What changed was money and trade: Chinese loans went from about 0.9% of 
 comparable countries to about average, and the share of imports from China roughly doubled
 relative to other countries, peaking three years after the switch.
 
-All four are descriptive or associational; Phase 5 adds the causal designs.
+**5. How robust is the ranking?** (`05_sensitivity.md`, Phase 3) Every alternative choice keeps a
+rank correlation of at least 0.92 with the published 2021 ranking: data-driven (PCA) weights
+0.99, dropping any one dimension 0.98-0.99, min-max scaling instead of percentile ranks 0.92.
+Under 1,000 random near-equal weightings, every top-10 country stays in the top 20 in at least
+90% of draws; Pakistan's likely rank is 1-4. Letting any weighting happen (one dimension can take
+most of the weight) widens the intervals to a median of 63 places, so the exact rank of
+countries with uneven profiles depends on the weights. Ranks are stable year to year (0.95-0.99).
+
+**6. Voting blocs** (`06_network.md`, Phase 4) On the UN voting network (each country's five
+closest partners, communities found 20 times), China's bloc shrank to a hard core of 21 countries
+in 2024: Russia, Belarus, Iran, North Korea, Cuba, Nicaragua, Bolivia, Syria, Sudan, Eritrea,
+Zimbabwe, the Sahel military governments (Mali, Burkina Faso, Niger), Central Asia and a few
+others. Cuba, Iran, North Korea, Syria and Zimbabwe are its most consistent members since 2000;
+Bolivia, Eritrea, Mali and Nicaragua joined; Gulf states (Bahrain, Kuwait, Qatar), Morocco,
+Comoros and Malaysia left. Agreement between China's bloc and the US bloc fell to 50% of votes in
+2024 (55% in 2016). Europe and Japan have voted in the US bloc in every run since 2020; before,
+they often formed their own. The layers overlap unevenly: countries tied to China by loans are
+also tied by infrastructure (rank correlation 0.75) and telecoms (0.52), but much less by UN
+votes (0.21). China's inner circle (top quarter on at least 5 of 8 dimensions, 2021): Guinea,
+Laos, Myanmar, Mozambique, Pakistan, Tajikistan, Uzbekistan.
+
+Results 1-6 are descriptive or associational; Phase 5 adds the causal designs.
 
 ## Data decisions
 
@@ -176,5 +199,12 @@ All four are descriptive or associational; Phase 5 adds the causal designs.
 
 ## Status
 
-Phase 1 is done except the two manual sources above. Next: Phase 2 (data tests and a data
-dictionary), then Phase 3 (sensitivity analysis: alternative weights and rank intervals).
+- **Phase 1 (data):** done, except the two manual sources above.
+- **Phase 2 (quality):** `tests/test_data.py` checks the built data (structure, ranges, coverage,
+  known facts, and that the dashboard matches the analysis); run after a build. Every indicator's
+  source, unit and coverage: [docs/DATA_DICTIONARY.md](docs/DATA_DICTIONARY.md)
+  (regenerate with `python tools/data_dictionary.py`).
+- **Phase 3 (index):** done; see result 5.
+- **Phase 4 (networks):** done; see result 6.
+- **Next, Phase 5:** causal designs (an instrument for Chinese lending, synthetic controls for the
+  Taiwan switches), forecasting, and link prediction.
