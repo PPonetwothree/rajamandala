@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rajamandala</title>
+  <meta name="description" content="Rajamandala: a China Influence Index for every country, 2000-2024, compared like for like with the United States.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='none' stroke='%23ec4647' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%23ec4647'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-row">
+      <div>
+        <h1>Rajamandala <span class="sanskrit" lang="sa">राजमण्डल</span></h1>
+        <p class="lede">The circle of states around China: an index of Chinese influence over every country, 2000&ndash;2024, compared like for like with the United States.</p>
+      </div>
+      <button id="theme-toggle" class="ghost" type="button" aria-label="Switch colour theme">Theme</button>
+    </div>
+    <nav class="wrap tabs" aria-label="Sections">
+      <a href="#map">Map</a><a href="#ranking">Ranking</a><a href="#profile">Country</a><a href="#network">Network</a><a href="#findings">Findings</a><a href="#method">Method &amp; sources</a>
+    </nav>
+  </header>
+
+  <main class="wrap">
+    <section class="kpis" id="kpis" aria-label="Headline figures"></section>
+
+    <section id="map" class="card">
+      <div class="card-head">
+        <div>
+          <h2 id="map-title">China Influence Index</h2>
+          <p class="sub" id="map-sub"></p>
+        </div>
+        <div class="controls">
+          <div class="seg" role="radiogroup" aria-label="Measure">
+            <button type="button" role="radio" data-metric="score" aria-checked="true">China index</button>
+            <button type="button" role="radio" data-metric="relative" aria-checked="false">China vs US</button>
+          </div>
+          <label class="year-control">Year <input type="range" id="map-year" min="2000" max="2024" step="1"> <output id="map-year-out"></output></label>
+        </div>
+      </div>
+      <div class="map-wrap"><svg id="map-svg" role="img" aria-labelledby="map-title map-sub"></svg></div>
+      <div class="legend" id="map-legend"></div>
+      <p class="note">Grey: no score that year. Open ship registries (Marshall Islands, Liberia, Panama) are excluded. Click a country for its profile.</p>
+    </section>
+
+    <section id="ranking" class="card">
+      <div class="card-head">
+        <div>
+          <h2>Ranking</h2>
+          <p class="sub">Sort by any column. Dimension scores are percentile-based, 0&ndash;100.</p>
+        </div>
+        <div class="controls">
+          <label>Year <select id="rank-year"></select></label>
+          <label>Search <input type="search" id="rank-search" placeholder="Country"></label>
+        </div>
+      </div>
+      <div class="table-scroll"><table id="rank-table" class="data"></table></div>
+    </section>
+
+    <section id="profile" class="card">
+      <div class="card-head">
+        <div>
+          <h2 id="profile-title">Country profile</h2>
+          <p class="sub" id="profile-sub"></p>
+        </div>
+        <div class="controls"><label>Country <select id="profile-country"></select></label></div>
+      </div>
+      <div class="grid-2">
+        <figure>
+          <figcaption id="dims-caption">Dimension scores</figcaption>
+          <svg id="dims-svg" role="img" aria-labelledby="dims-caption"></svg>
+        </figure>
+        <figure>
+          <figcaption id="lines-caption">China and US scores on the same indicators</figcaption>
+          <div class="legend" id="lines-legend"></div>
+          <div class="chart-box"><svg id="lines-svg" role="img" aria-labelledby="lines-caption"></svg></div>
+        </figure>
+      </div>
+      <details class="table-view"><summary>Show the numbers</summary><div class="table-scroll"><table id="profile-table" class="data"></table></div></details>
+    </section>
+
+    <section id="network" class="card">
+      <div class="card-head">
+        <div>
+          <h2>UN voting network</h2>
+          <p class="sub">Each country linked to the three countries it votes most like. Colour shows its China&ndash;US lean that year.</p>
+        </div>
+        <div class="controls">
+          <label class="year-control">Year <input type="range" id="net-year" min="2000" max="2024" step="1"> <output id="net-year-out"></output></label>
+        </div>
+      </div>
+      <div class="net-wrap"><svg id="net-svg" role="img" aria-label="UN General Assembly voting network"></svg></div>
+      <div class="legend" id="net-legend"></div>
+    </section>
+
+    <section id="findings" class="card">
+      <h2>Findings</h2>
+      <div class="findings">
+        <article>
+          <h3>China lends to countries already aligned with it, rather than buying their votes</h3>
+          <p>Countries that borrow more from China vote more like China at the UN. But when a given country's Chinese borrowing rises, its voting does not follow: within-country effect &asymp; 0 across 135 countries, 2001&ndash;2021 (fixed-effects regression).</p>
+          <div id="lv-table"></div>
+        </article>
+        <article>
+          <h3>Switching recognition from Taipei to Beijing brings money and trade, not new votes</h3>
+          <p id="tw-sub"></p>
+          <div class="seg small" role="radiogroup" aria-label="Outcome" id="tw-toggle"></div>
+          <div class="chart-box"><svg id="tw-svg" role="img" aria-label="Event study around switches of recognition"></svg></div>
+        </article>
+        <article class="wide">
+          <h3>Where the balance moved, 2000 to 2024</h3>
+          <p>Average China-minus-US score by region (same indicators for both powers; above 0 means closer to China).</p>
+          <div class="legend" id="reg-legend"></div>
+          <div class="chart-box"><svg id="reg-svg" role="img" aria-label="Average China minus US score by region, 2000 and 2024"></svg></div>
+        </article>
+      </div>
+    </section>
+
+    <section id="method" class="card prose">
+      <h2>Method &amp; sources</h2>
+      <p>Each indicator is turned into a percentile rank within its year, averaged into 8 dimensions, and the dimensions are averaged into a 0&ndash;100 score. The China&ndash;US comparison uses only the six indicators available for both powers. Scores compare countries <em>within</em> a year; for change over time the site uses a trend version that leaves out FDI (data from 2009). Everything is descriptive or associational: a high score means close ties, not control.</p>
+      <div class="grid-2">
+        <div><h3>Dimensions</h3><ul id="dim-list"></ul></div>
+        <div>
+          <h3>Sources</h3>
+          <ul class="sources">
+            <li><a href="https://doi.org/10.7910/DVN/LEJUQZ">UN General Assembly voting data</a> (Voeten, Strezhnev &amp; Bailey, Harvard Dataverse)</li>
+            <li><a href="https://www.aiddata.org/data/aiddatas-global-chinese-development-finance-dataset-version-3-0">AidData Global Chinese Development Finance 3.0</a> and <a href="https://www.aiddata.org/data/chinas-global-public-diplomacy-dashboard-dataset-version-3">China's Global Public Diplomacy 3.0</a> (CC BY 4.0)</li>
+            <li><a href="https://comtradeplus.un.org/">UN Comtrade</a> (merchandise trade)</li>
+            <li><a href="https://www.sipri.org/databases/armstransfers">SIPRI Arms Transfers Database</a></li>
+            <li><a href="https://data.worldbank.org/">World Bank</a> World Development Indicators and International Debt Statistics (CC BY 4.0)</li>
+            <li><a href="https://data.imf.org/">IMF</a> Direct Investment Positions</li>
+            <li>Membership and Taiwan-recognition tables built from Wikipedia (CC BY-SA 4.0), each row linked to its page in the repository</li>
+          </ul>
+          <p class="note">Source data remains under its owners' terms; this site publishes derived scores with attribution. Map: Natural Earth via world-atlas. Charts: D3.</p>
+        </div>
+      </div>
+      <p>Code, data pipeline and full write-ups: <a href="https://github.com/PPonetwothree/rajamandala">github.com/PPonetwothree/rajamandala</a>. <span id="generated"></span></p>
+    </section>
+  </main>
+
+  <div id="tooltip" class="tooltip" role="status" hidden></div>
+  <script src="vendor/d3.min.js"></script>
+  <script src="vendor/topojson-client.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

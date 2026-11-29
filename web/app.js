@@ -1,0 +1,575 @@
+/* Rajamandala dashboard. Plain D3, static JSON from tools/export_web.py. */
+(async function () {
+  "use strict";
+
+  const DIM_LABELS = {
+    economic: "Economic", financial: "Financial", infrastructure: "Infrastructure", technology: "Technology",
+    security: "Security", diplomatic: "Diplomatic", institutional: "Institutional", soft_power: "Soft power",
+  };
+  const MAP_NAME_FALLBACK = { Kosovo: "XKX" }; // map features without an ISO numeric id
+  const DEFAULT_YEAR = 2021; // latest year with every dimension (Chinese loan data ends in 2021)
+
+  // ---------- data ----------
+  const get = (f) => fetch(f).then((r) => { if (!r.ok) throw new Error(f + " " + r.status); return r.json(); });
+  const [countries, index, network, findings, meta, world] = await Promise.all([
+    get("data/countries.json"), get("data/index.json"), get("data/network.json"),
+    get("data/findings.json"), get("data/meta.json"), get("vendor/countries-110m.json"),
+  ]);
+  const F = Object.fromEntries(meta.fields.map((f, i) => [f, i]));
+  const DIMS = meta.dimensions;
+  const YEARS = d3.range(2000, 2025);
+  const val = (iso3, year, field) => {
+    const row = index[iso3] && index[iso3][year];
+    return row ? row[F[field]] : null;
+  };
+  const name = (iso3) => (countries[iso3] ? countries[iso3].name : iso3);
+  const byNum = {};
+  for (const [iso3, c] of Object.entries(countries)) if (c.num) byNum[c.num] = iso3;
+
+  // ---------- state, theme, helpers ----------
+  const state = { year: DEFAULT_YEAR, metric: "score", country: "PAK", netYear: 2024 };
+  const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  const isDark = () => css("color-scheme") === "dark";
+  const fmt1 = d3.format(".1f");
+  const fmtSigned = (v) => (v > 0 ? "+" : v < 0 ? "−" : "") + fmt1(Math.abs(v));
+
+  function colors() {
+    const dark = isDark();
+    const seq = dark ? ["#3a2626", "#f5a5a5"] : ["#fde0e0", "#8e1b1c"];
+    return {
+      china: css("--china"), us: css("--us"), mid: css("--mid"), none: css("--none"),
+      ink: css("--ink"), ink2: css("--ink-2"), surface: css("--surface"), grid: css("--grid"), axis: css("--axis"),
+      seq: d3.scaleSequential(d3.interpolateLab(seq[0], seq[1])).domain([0, 100]).clamp(true),
+      div: d3.scaleDiverging(d3.piecewise(d3.interpolateLab, [css("--us"), css("--mid"), css("--china")]))
+        .domain([-60, 0, 60]).clamp(true),
+    };
+  }
+  let C = colors();
+
+  const themeBtn = document.getElementById("theme-toggle");
+  function storedTheme() { try { return localStorage.getItem("rm-theme"); } catch (e) { return null; } }
+  function applyTheme(t) {
+    if (t) document.documentElement.setAttribute("data-theme", t);
+    themeBtn.textContent = isDark() ? "Light theme" : "Dark theme";
+  }
+  applyTheme(storedTheme());
+  themeBtn.addEventListener("click", () => {
+    const next = isDark() ? "light" : "dark";
+    try { localStorage.setItem("rm-theme", next); } catch (e) { /* private mode: theme just isn't remembered */ }
+    applyTheme(next);
+    C = colors();
+    renderAll();
+  });
+  window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { applyTheme(storedTheme()); C = colors(); renderAll(); });
+
+  // tooltip
+  const tip = document.getElementById("tooltip");
+  function showTip(event, build) {
+    tip.replaceChildren();
+    build(tip);
+    tip.hidden = false;
+    const pad = 14, w = tip.offsetWidth, h = tip.offsetHeight;
+    let x = event.clientX + pad, y = event.clientY + pad;
+    if (x + w > window.innerWidth - 8) x = event.clientX - w - pad;
+    if (y + h > window.innerHeight - 8) y = event.clientY - h - pad;
+    tip.style.left = Math.max(8, x) + "px";
+    tip.style.top = Math.max(8, y) + "px";
+  }
+  const hideTip = () => { tip.hidden = true; };
+  function tipTitle(el, text) { const d = document.createElement("div"); d.className = "t-title"; d.textContent = text; el.appendChild(d); }
+  function tipRow(el, value, label, color) {
+    const row = document.createElement("div"); row.className = "t-row";
+    if (color) { const k = document.createElement("span"); k.className = "t-key"; k.style.background = color; row.appendChild(k); }
+    const b = document.createElement("b"); b.textContent = value; row.appendChild(b);
+    const s = document.createElement("span"); s.textContent = label; row.appendChild(s);
+    el.appendChild(row);
+  }
+  const widthOf = (el) => Math.max(280, el.getBoundingClientRect().width || 600);
+  function el(tag, attrs = {}, text) {
+    const e = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+    if (text != null) e.textContent = text;
+    return e;
+  }
+
+  // ---------- KPIs ----------
+  function renderKpis() {
+    const box = document.getElementById("kpis");
+    box.replaceChildren();
+    const share = findings.share_closer_to_china["2024"];
+    const ranked = Object.keys(index).filter((c) => val(c, DEFAULT_YEAR, "score") != null)
+      .sort((a, b) => val(b, DEFAULT_YEAR, "score") - val(a, DEFAULT_YEAR, "score"));
+    let best = null;
+    for (const c of Object.keys(index)) {
+      const a = val(c, 2000, "relative_trend"), b = val(c, 2024, "relative_trend");
+      if (a != null && b != null && c !== "USA" && (!best || b - a > best.d)) best = { c, d: b - a };
+    }
+    const tiles = [
+      ["Countries closer to China than to the US", d3.format(".0%")(share), "2024, same six indicators for both powers"],
+      ["Highest China Influence Index", name(ranked[0]), `${fmt1(val(ranked[0], DEFAULT_YEAR, "score"))} of 100 in ${DEFAULT_YEAR}`],
+      ["Biggest shift toward China", name(best.c), `${fmtSigned(best.d)} points, 2000–2024`],
+      ["Countries scored", String(ranked.length), `${DEFAULT_YEAR}, 8 dimensions, 9 data sources`],
+    ];
+    for (const [label, value, ctx] of tiles) {
+      const k = el("div", { class: "kpi" });
+      k.append(el("div", { class: "label" }, label), el("div", { class: "value" }, value), el("div", { class: "ctx" }, ctx));
+      box.appendChild(k);
+    }
+  }
+
+  // ---------- map ----------
+  const mapSvg = d3.select("#map-svg").attr("viewBox", "0 0 960 470");
+  const land = topojson.feature(world, world.objects.countries).features.filter((f) => f.id !== "010");
+  const projection = d3.geoEqualEarth().fitSize([960, 470], { type: "FeatureCollection", features: land });
+  const pathGen = d3.geoPath(projection);
+  const featureIso = (f) => (f.id === "156" ? "CHN" : byNum[f.id] || MAP_NAME_FALLBACK[f.properties.name] || null);
+  const mapPaths = mapSvg.append("g").selectAll("path").data(land).join("path")
+    .attr("class", "country").attr("d", pathGen).attr("tabindex", (f) => (featureIso(f) ? 0 : null))
+    .on("pointermove focus", function (event, f) {
+      const iso = featureIso(f), y = state.year;
+      showTip(event.clientX ? event : { clientX: this.getBoundingClientRect().x, clientY: this.getBoundingClientRect().y }, (t) => {
+        tipTitle(t, `${iso ? name(iso) : f.properties.name}, ${y}`);
+        if (iso === "CHN") { tipRow(t, "China", "the centre of the circle"); return; }
+        if (iso === "USA" && state.metric === "relative") { tipRow(t, "United States", "the other pole of the comparison"); return; }
+        if (!iso || val(iso, y, state.metric) == null) { tipRow(t, "No score", ""); return; }
+        if (state.metric === "score") {
+          tipRow(t, fmt1(val(iso, y, "score")), "China Influence Index");
+        } else {
+          const rel = val(iso, y, "relative");
+          tipRow(t, fmtSigned(rel), rel > 0 ? "closer to China" : "closer to the US");
+          tipRow(t, fmt1(val(iso, y, "china_common")), "China", C.china);
+          tipRow(t, fmt1(val(iso, y, "us_common")), "US", C.us);
+        }
+      });
+    })
+    .on("pointerleave blur", hideTip)
+    .on("click keydown", (event, f) => {
+      if (event.type === "keydown" && event.key !== "Enter") return;
+      const iso = featureIso(f);
+      if (iso && index[iso]) { selectCountry(iso); document.getElementById("profile").scrollIntoView(); }
+    });
+
+  function renderMap() {
+    const y = state.year, m = state.metric;
+    mapPaths.attr("fill", (f) => {
+      const iso = featureIso(f), v = iso ? val(iso, y, m) : null;
+      if (iso === "CHN") return C.ink;
+      if (iso === "USA" && m === "relative") return C.us; // the other pole of the comparison
+      if (v == null) return C.none;
+      return m === "score" ? C.seq(v) : C.div(v);
+    });
+    document.getElementById("map-title").textContent = m === "score" ? "China Influence Index" : "Closer to China or to the US?";
+    document.getElementById("map-sub").textContent = m === "score"
+      ? `${y}. 0–100: how closely each country is tied to China across 8 dimensions. China itself is filled solid.`
+      : `${y}. China score minus US score on the same six indicators; red leans to China, blue to the US. China and the US are filled solid.`;
+    document.getElementById("map-year-out").textContent = y;
+    renderMapLegend();
+  }
+  function renderMapLegend() {
+    const box = document.getElementById("map-legend");
+    box.replaceChildren();
+    const w = 260, h = 10;
+    const svg = d3.select(box).append("svg").attr("width", w + 20).attr("height", 34);
+    const id = "grad-" + state.metric;
+    const grad = svg.append("defs").append("linearGradient").attr("id", id);
+    const scale = state.metric === "score" ? C.seq : C.div;
+    const dom = state.metric === "score" ? [0, 100] : [-60, 60];
+    d3.range(0, 1.01, 0.1).forEach((t) => grad.append("stop").attr("offset", t).attr("stop-color", scale(dom[0] + t * (dom[1] - dom[0]))));
+    svg.append("rect").attr("x", 10).attr("y", 2).attr("width", w).attr("height", h).attr("rx", 2).attr("fill", `url(#${id})`);
+    const labels = state.metric === "score"
+      ? [[0, "0 weak ties"], [w / 2, "50"], [w, "100 strong ties"]]
+      : [[0, "← closer to US"], [w / 2, "0"], [w, "closer to China →"]];
+    labels.forEach(([x, t], i) => svg.append("text").attr("x", 10 + x).attr("y", 28)
+      .attr("text-anchor", i === 0 ? "start" : i === 1 ? "middle" : "end").text(t));
+  }
+  const mapYear = document.getElementById("map-year");
+  mapYear.value = state.year;
+  mapYear.addEventListener("input", () => { state.year = +mapYear.value; syncYear(); });
+  document.querySelectorAll("#map .seg button").forEach((b) => b.addEventListener("click", () => {
+    state.metric = b.dataset.metric;
+    document.querySelectorAll("#map .seg button").forEach((x) => x.setAttribute("aria-checked", String(x === b)));
+    renderMap();
+  }));
+
+  // ---------- ranking ----------
+  const rankYear = document.getElementById("rank-year");
+  YEARS.slice().reverse().forEach((y) => rankYear.appendChild(el("option", { value: y }, String(y))));
+  rankYear.value = state.year;
+  rankYear.addEventListener("change", () => { state.year = +rankYear.value; syncYear(); });
+  const search = document.getElementById("rank-search");
+  search.addEventListener("input", renderRanking);
+  let sortKey = "score", sortDir = -1;
+  const rankCols = [
+    ["rank", "#"], ["name", "Country"], ["score", "Index"], ...DIMS.map((d) => [d, DIM_LABELS[d]]), ["relative", "China vs US"],
+  ];
+  function renderRanking() {
+    const y = state.year, q = search.value.trim().toLowerCase();
+    let rows = Object.keys(index).filter((c) => val(c, y, "score") != null).map((c) => ({ iso: c, name: name(c), score: val(c, y, "score") }));
+    rows.sort((a, b) => b.score - a.score).forEach((r, i) => { r.rank = i + 1; });
+    rows.forEach((r) => { DIMS.forEach((d) => { r[d] = val(r.iso, y, d); }); r.relative = val(r.iso, y, "relative"); });
+    rows.sort((a, b) => {
+      const A = a[sortKey], B = b[sortKey];
+      if (A == null) return 1; if (B == null) return -1;
+      return (typeof A === "string" ? A.localeCompare(B) : A - B) * (sortKey === "rank" ? -sortDir : sortDir);
+    });
+    if (q) rows = rows.filter((r) => r.name.toLowerCase().includes(q) || r.iso.toLowerCase() === q);
+
+    const table = document.getElementById("rank-table");
+    table.replaceChildren();
+    const thead = table.createTHead().insertRow();
+    for (const [key, label] of rankCols) {
+      const th = el("th", { scope: "col", tabindex: 0 }, label);
+      if (key === sortKey) th.setAttribute("aria-sort", sortDir < 0 ? "descending" : "ascending");
+      const sortBy = () => { sortDir = key === sortKey ? -sortDir : (key === "name" ? 1 : -1); sortKey = key; renderRanking(); };
+      th.addEventListener("click", sortBy);
+      th.addEventListener("keydown", (e) => { if (e.key === "Enter") sortBy(); });
+      thead.appendChild(th);
+    }
+    const tbody = table.createTBody();
+    for (const r of rows) {
+      const tr = tbody.insertRow();
+      tr.tabIndex = 0;
+      tr.addEventListener("click", () => { selectCountry(r.iso); document.getElementById("profile").scrollIntoView(); });
+      tr.addEventListener("keydown", (e) => { if (e.key === "Enter") { selectCountry(r.iso); document.getElementById("profile").scrollIntoView(); } });
+      tr.insertCell().textContent = r.rank;
+      tr.insertCell().textContent = r.name;
+      const sc = tr.insertCell();
+      const wrap = el("div", { class: "bar-cell" });
+      const track = el("span", { class: "track" });
+      const bar = el("span", { class: "bar" }); bar.style.width = (0.9 * r.score) + "px";
+      track.appendChild(bar);
+      wrap.append(el("span", {}, fmt1(r.score)), track);
+      sc.appendChild(wrap);
+      for (const d of DIMS) tr.insertCell().textContent = r[d] == null ? "–" : Math.round(r[d]);
+      const rc = tr.insertCell();
+      if (r.relative == null) rc.textContent = "–";
+      else {
+        const s = el("span", { class: "lean" });
+        const dot = el("i"); dot.style.background = C.div(r.relative);
+        s.append(dot, el("span", {}, fmtSigned(r.relative)));
+        rc.appendChild(s);
+      }
+    }
+    if (!rows.length) tbody.insertRow().insertCell().textContent = "No country matches.";
+  }
+
+  // ---------- country profile ----------
+  const profileSel = document.getElementById("profile-country");
+  Object.keys(index).filter((c) => YEARS.some((y) => val(c, y, "score") != null))
+    .sort((a, b) => name(a).localeCompare(name(b)))
+    .forEach((c) => profileSel.appendChild(el("option", { value: c }, name(c))));
+  profileSel.value = state.country;
+  profileSel.addEventListener("change", () => selectCountry(profileSel.value));
+  function selectCountry(iso) { state.country = iso; profileSel.value = iso; renderProfile(); }
+
+  function renderProfile() {
+    const iso = state.country, y = state.year;
+    document.getElementById("profile-title").textContent = name(iso);
+    const s = val(iso, y, "score"), rel = val(iso, y, "relative");
+    const parts = [s != null ? `China Influence Index ${fmt1(s)} in ${y}` : `No index score in ${y}`];
+    if (rel != null) parts.push(`${fmtSigned(rel)} China vs US (${rel > 0 ? "closer to China" : "closer to the US"})`);
+    document.getElementById("profile-sub").textContent = parts.join(" · ");
+    document.getElementById("dims-caption").textContent = `Dimension scores, ${y} (0–100, percentile-based)`;
+    renderDims(iso, y);
+    renderLines(iso);
+    renderProfileTable(iso);
+  }
+
+  function renderDims(iso, y) {
+    const svgEl = document.getElementById("dims-svg");
+    const W = widthOf(svgEl.parentNode), rowH = 30, left = 104, right = 44, top = 8;
+    const H = top + DIMS.length * rowH + 22;
+    const svg = d3.select(svgEl).attr("viewBox", `0 0 ${W} ${H}`).attr("height", H);
+    svg.selectAll("*").remove();
+    const x = d3.scaleLinear().domain([0, 100]).range([left, W - right]);
+    [0, 50, 100].forEach((t) => {
+      svg.append("line").attr("class", "gridline").attr("x1", x(t)).attr("x2", x(t)).attr("y1", top).attr("y2", H - 20);
+      svg.append("text").attr("x", x(t)).attr("y", H - 4).attr("text-anchor", "middle").text(t);
+    });
+    DIMS.forEach((d, i) => {
+      const v = val(iso, y, d), cy = top + i * rowH + rowH / 2;
+      svg.append("text").attr("x", left - 10).attr("y", cy + 4).attr("text-anchor", "end").attr("class", "ink").text(DIM_LABELS[d]);
+      if (v == null) { svg.append("text").attr("x", x(0) + 6).attr("y", cy + 4).text("no data this year"); return; }
+      const w = Math.max(0, x(v) - x(0)), h = 14, r = Math.min(4, w / 2);
+      svg.append("path").attr("fill", C.china)
+        .attr("d", `M${x(0)},${cy - h / 2}h${w - r}a${r},${r} 0 0 1 ${r},${r}v${h - 2 * r}a${r},${r} 0 0 1 ${-r},${r}h${-(w - r)}z`);
+      svg.append("text").attr("x", x(v) + 6).attr("y", cy + 4).attr("class", "ink").text(Math.round(v));
+      svg.append("rect").attr("x", left).attr("y", cy - rowH / 2).attr("width", W - left - right).attr("height", rowH)
+        .attr("fill", "transparent")
+        .on("pointermove", (event) => showTip(event, (t) => {
+          tipTitle(t, `${DIM_LABELS[d]}, ${y}`);
+          tipRow(t, fmt1(v), "of 100");
+          const inds = meta.china_spec[d].map((i) => i.description).join("; ");
+          const n = document.createElement("div"); n.className = "t-title"; n.style.marginTop = "4px"; n.textContent = inds; t.appendChild(n);
+        }))
+        .on("pointerleave", hideTip);
+    });
+  }
+
+  function lineChart(svgEl, { series, xDomain, yDomain, xTicks, yTicks, yFmt, xFmt, title, zeroLine, marker }) {
+    const W = widthOf(svgEl.parentNode), H = Math.round(Math.min(300, Math.max(220, W * 0.55)));
+    const m = { top: 12, right: 64, bottom: 26, left: 40 };
+    const svg = d3.select(svgEl).attr("viewBox", `0 0 ${W} ${H}`).attr("height", H);
+    svg.selectAll("*").remove();
+    const x = d3.scaleLinear().domain(xDomain).range([m.left, W - m.right]);
+    const y = d3.scaleLinear().domain(yDomain).range([H - m.bottom, m.top]).nice();
+    y.ticks(yTicks || 5).forEach((t) => {
+      svg.append("line").attr("class", t === 0 && zeroLine ? "baseline" : "gridline").attr("x1", m.left).attr("x2", W - m.right).attr("y1", y(t)).attr("y2", y(t));
+      svg.append("text").attr("x", m.left - 8).attr("y", y(t) + 4).attr("text-anchor", "end").text(yFmt(t));
+    });
+    (xTicks || x.ticks(6)).forEach((t) => svg.append("text").attr("x", x(t)).attr("y", H - 6).attr("text-anchor", "middle").text(xFmt(t)));
+    if (marker != null) {
+      svg.append("line").attr("class", "baseline").attr("x1", x(marker.at)).attr("x2", x(marker.at)).attr("y1", m.top).attr("y2", H - m.bottom);
+      svg.append("text").attr("x", x(marker.at) + 4).attr("y", m.top + 10).text(marker.label);
+    }
+    const line = d3.line().defined((d) => d[1] != null).x((d) => x(d[0])).y((d) => y(d[1]));
+    for (const s of series) {
+      svg.append("path").attr("fill", "none").attr("stroke", s.color).attr("stroke-width", 2)
+        .attr("stroke-linejoin", "round").attr("stroke-linecap", "round").attr("d", line(s.points));
+      if (s.dots) svg.append("g").selectAll("circle").data(s.points.filter((p) => p[1] != null)).join("circle")
+        .attr("cx", (p) => x(p[0])).attr("cy", (p) => y(p[1])).attr("r", 4).attr("fill", s.color)
+        .attr("stroke", C.surface).attr("stroke-width", 2);
+      const last = s.points.filter((p) => p[1] != null).at(-1);
+      if (last && s.label) {
+        svg.append("circle").attr("cx", x(last[0])).attr("cy", y(last[1])).attr("r", 4).attr("fill", s.color).attr("stroke", C.surface).attr("stroke-width", 2);
+        svg.append("text").attr("x", x(last[0]) + 8).attr("y", y(last[1]) + 4 + (s.labelDy || 0)).attr("class", "ink").text(s.label);
+      }
+    }
+    // crosshair + tooltip snapping to the nearest x
+    const xs = Array.from(new Set(series.flatMap((s) => s.points.map((p) => p[0])))).sort((a, b) => a - b);
+    const cross = svg.append("line").attr("class", "crosshair").attr("y1", m.top).attr("y2", H - m.bottom).style("display", "none");
+    svg.append("rect").attr("x", m.left).attr("y", m.top).attr("width", W - m.left - m.right).attr("height", H - m.top - m.bottom)
+      .attr("fill", "transparent")
+      .on("pointermove", (event) => {
+        const [px] = d3.pointer(event);
+        const xv = xs.reduce((a, b) => (Math.abs(x(b) - px) < Math.abs(x(a) - px) ? b : a));
+        cross.style("display", null).attr("x1", x(xv)).attr("x2", x(xv));
+        showTip(event, (t) => {
+          tipTitle(t, title(xv));
+          for (const s of series) {
+            const p = s.points.find((q) => q[0] === xv);
+            tipRow(t, p && p[1] != null ? yFmt(p[1], true) : "no data", s.name + (p && p[2] != null ? ` (${p[2]})` : ""), s.color);
+          }
+        });
+      })
+      .on("pointerleave", () => { cross.style("display", "none"); hideTip(); });
+  }
+
+  function renderLines(iso) {
+    const cn = YEARS.map((y) => [y, val(iso, y, "china_common")]);
+    const us = YEARS.map((y) => [y, val(iso, y, "us_common")]);
+    const lc = cn.filter((p) => p[1] != null).at(-1), lu = us.filter((p) => p[1] != null).at(-1);
+    const close = lc && lu && Math.abs(lc[1] - lu[1]) < 8;
+    const up = lc && lu && lc[1] >= lu[1];
+    const legend = document.getElementById("lines-legend");
+    legend.replaceChildren();
+    for (const [label, color] of [["China", C.china], ["United States", C.us]]) {
+      const k = el("span", { class: "key" });
+      const sw = el("span", { class: "swatch-line" }); sw.style.background = color;
+      k.append(sw, el("span", {}, label));
+      legend.appendChild(k);
+    }
+    lineChart(document.getElementById("lines-svg"), {
+      series: [
+        { name: "China", color: C.china, points: cn, label: "China", labelDy: close ? (up ? -7 : 7) : 0 },
+        { name: "United States", color: C.us, points: us, label: "US", labelDy: close ? (up ? 7 : -7) : 0 },
+      ],
+      xDomain: [2000, 2024], yDomain: [0, 100], xTicks: [2000, 2006, 2012, 2018, 2024],
+      yFmt: (v) => fmt1(v).replace(/\.0$/, ""), xFmt: String, title: (y) => String(y),
+    });
+  }
+
+  function renderProfileTable(iso) {
+    const table = document.getElementById("profile-table");
+    table.replaceChildren();
+    const cols = ["year", "score", ...DIMS, "china_common", "us_common", "relative"];
+    const labels = { year: "Year", score: "Index", china_common: "China (like for like)", us_common: "US (like for like)", relative: "China vs US", ...DIM_LABELS };
+    const h = table.createTHead().insertRow();
+    cols.forEach((c) => h.appendChild(el("th", { scope: "col" }, labels[c])));
+    const b = table.createTBody();
+    YEARS.slice().reverse().forEach((y) => {
+      if (!index[iso] || !index[iso][y]) return;
+      const tr = b.insertRow();
+      cols.forEach((c) => {
+        const v = c === "year" ? y : val(iso, y, c);
+        tr.insertCell().textContent = v == null ? "–" : c === "year" ? v : c === "relative" ? fmtSigned(v) : fmt1(v);
+      });
+    });
+  }
+
+  // ---------- network ----------
+  const netYear = document.getElementById("net-year");
+  netYear.value = state.netYear;
+  netYear.addEventListener("input", () => { state.netYear = +netYear.value; renderNetwork(); });
+  function renderNetwork() {
+    const y = state.netYear;
+    document.getElementById("net-year-out").textContent = y;
+    const links = (network[y] || []).map(([a, b, w]) => ({ source: a, target: b, w }));
+    const ids = Array.from(new Set(links.flatMap((l) => [l.source, l.target]))).sort();
+    // deterministic start: a phyllotaxis spiral, so the layout is the same on every load
+    const nodes = ids.map((id, i) => ({ id, x: 8 * Math.sqrt(i + 0.5) * Math.cos(i * 2.39996), y: 8 * Math.sqrt(i + 0.5) * Math.sin(i * 2.39996) }));
+    const sim = d3.forceSimulation(nodes)
+      .force("link", d3.forceLink(links).id((d) => d.id).distance(22).strength(0.6))
+      .force("charge", d3.forceManyBody().strength(-26))
+      .force("x", d3.forceX(0).strength(0.05)).force("y", d3.forceY(0).strength(0.05))
+      .stop();
+    for (let i = 0; i < 400; i++) sim.tick();
+    const ext = [d3.extent(nodes, (d) => d.x), d3.extent(nodes, (d) => d.y)];
+    const pad = 24, W = 960, H = Math.round(W * 0.6);
+    const sx = d3.scaleLinear().domain(ext[0]).range([pad, W - pad]);
+    const sy = d3.scaleLinear().domain(ext[1]).range([pad, H - pad]);
+    const svg = d3.select("#net-svg").attr("viewBox", `0 0 ${W} ${H}`);
+    svg.selectAll("*").remove();
+    svg.append("g").attr("stroke", C.grid).attr("stroke-width", 1).selectAll("line").data(links).join("line")
+      .attr("x1", (d) => sx(d.source.x)).attr("y1", (d) => sy(d.source.y)).attr("x2", (d) => sx(d.target.x)).attr("y2", (d) => sy(d.target.y));
+    const fill = (id) => {
+      if (id === "CHN") return C.china;
+      if (id === "USA") return C.us;
+      const r = val(id, y, "relative");
+      return r == null ? C.none : C.div(r);
+    };
+    const g = svg.append("g").selectAll("g").data(nodes).join("g").attr("transform", (d) => `translate(${sx(d.x)},${sy(d.y)})`);
+    g.append("circle").attr("r", (d) => (d.id === "CHN" || d.id === "USA" ? 9 : 5)).attr("fill", (d) => fill(d.id))
+      .attr("stroke", C.surface).attr("stroke-width", 2);
+    g.filter((d) => d.id === "CHN" || d.id === "USA").append("text").attr("class", "ink").attr("x", 12).attr("y", 4)
+      .style("font-weight", 600).text((d) => (d.id === "CHN" ? "China" : "United States"));
+    g.append("circle").attr("r", 12).attr("fill", "transparent").attr("tabindex", 0)
+      .on("pointermove focus", function (event, d) {
+        const r = val(d.id, y, "relative");
+        const partners = links.filter((l) => l.source.id === d.id || l.target.id === d.id)
+          .map((l) => (l.source.id === d.id ? l.target.id : l.source.id));
+        const ev = event.clientX ? event : { clientX: this.getBoundingClientRect().x, clientY: this.getBoundingClientRect().y };
+        showTip(ev, (t) => {
+          tipTitle(t, `${name(d.id)}, ${y}`);
+          if (r != null) tipRow(t, fmtSigned(r), r > 0 ? "closer to China" : "closer to the US");
+          const n = document.createElement("div"); n.className = "t-title"; n.style.marginTop = "4px";
+          n.textContent = "Votes most like: " + partners.slice(0, 6).map(name).join(", ");
+          t.appendChild(n);
+        });
+      })
+      .on("pointerleave blur", hideTip)
+      .on("click", (event, d) => { if (index[d.id]) { selectCountry(d.id); document.getElementById("profile").scrollIntoView(); } });
+
+    const legend = document.getElementById("net-legend");
+    legend.replaceChildren();
+    const key = (label, color) => { const k = el("span", { class: "key" }); const s = el("span", { class: "swatch-dot" }); s.style.background = color; k.append(s, el("span", {}, label)); legend.appendChild(k); };
+    key("Closer to the US", C.div(-40)); key("Even", C.div(0)); key("Closer to China", C.div(40)); key("No score", C.none);
+  }
+
+  // ---------- findings ----------
+  function renderLoansVotes() {
+    const box = document.getElementById("lv-table");
+    box.replaceChildren();
+    const lines = findings.loans_votes_md.split("\n").filter((l) => l.startsWith("|") && !/^\|\s*-/.test(l));
+    if (!lines.length) return;
+    const table = el("table", { class: "data compact" });
+    const cells = (l) => l.split("|").slice(1, -1).map((c) => c.trim());
+    const keep = [0, 1, 3]; // outcome, estimate, p-value
+    const h = table.createTHead().insertRow();
+    ["Outcome", "Effect", "p-value"].forEach((t) => h.appendChild(el("th", { scope: "col" }, t)));
+    const b = table.createTBody();
+    lines.slice(1).forEach((l) => { const c = cells(l); const tr = b.insertRow(); keep.forEach((i) => { tr.insertCell().textContent = c[i]; }); });
+    const wrap = el("div", { class: "table-scroll" }); wrap.appendChild(table);
+    box.appendChild(wrap);
+  }
+
+  const TW = findings.taiwan;
+  const twOrder = ["imports_from_china_share", "loans_pct_gdp", "china_vote_agree"];
+  const twShort = { imports_from_china_share: "Imports from China", loans_pct_gdp: "Chinese loans", china_vote_agree: "UN votes" };
+  let twSel = "imports_from_china_share";
+  const twToggle = document.getElementById("tw-toggle");
+  twOrder.forEach((o) => {
+    const b = el("button", { type: "button", role: "radio", "aria-checked": String(o === twSel) }, twShort[o]);
+    b.addEventListener("click", () => { twSel = o; twToggle.querySelectorAll("button").forEach((x) => x.setAttribute("aria-checked", String(x === b))); renderTaiwan(); });
+    twToggle.appendChild(b);
+  });
+  function renderTaiwan() {
+    const s = TW.series[twSel];
+    const scale = twSel === "imports_from_china_share" ? 100 : 1;
+    const unit = { imports_from_china_share: " pp", loans_pct_gdp: " pp of GDP", china_vote_agree: "" }[twSel];
+    const pts = s.k.map((k, i) => [k, s.mean[i] == null ? null : s.mean[i] * scale, `${s.n[i]} countries`]);
+    const vals = pts.map((p) => p[1]).filter((v) => v != null);
+    const lo = Math.min(0, d3.min(vals)), hi = Math.max(0, d3.max(vals));
+    const pad = (hi - lo) * 0.1 || 0.01;
+    document.getElementById("tw-sub").textContent =
+      `${TW.switches.length} countries switched 2003–2021. Difference from countries that never recognized Taipei, by years before and after the switch.`;
+    const dp = twSel === "china_vote_agree" ? 3 : 1;
+    lineChart(document.getElementById("tw-svg"), {
+      series: [{ name: s.label, color: C.china, points: pts, dots: true }],
+      xDomain: [-5, 5], yDomain: [lo - pad, hi + pad],
+      xTicks: widthOf(document.getElementById("tw-svg").parentNode) < 480 ? [-4, -2, 0, 2, 4] : d3.range(-5, 6),
+      yFmt: (v, full) => (v > 0 ? "+" : "") + d3.format(`.${dp}f`)(v) + (full ? unit : ""), xFmt: (k) => (k === 0 ? "switch" : k > 0 ? `+${k}` : String(k)),
+      title: (k) => (k === 0 ? "Switch year" : `${Math.abs(k)} year${Math.abs(k) > 1 ? "s" : ""} ${k < 0 ? "before" : "after"}`),
+      zeroLine: true,
+    });
+  }
+
+  function renderRegions() {
+    const regs = Object.entries(findings.by_region).map(([r, ys]) => ({ r, a: ys["2000"], b: ys["2024"] }))
+      .filter((d) => d.a != null && d.b != null).sort((p, q) => q.b - p.b);
+    const legend = document.getElementById("reg-legend");
+    legend.replaceChildren();
+    for (const [label, filled] of [["2000", false], ["2024", true]]) {
+      const k = el("span", { class: "key" });
+      const s = el("span", { class: "swatch-dot" });
+      s.style.background = filled ? C.ink : "transparent"; s.style.border = `2px solid ${filled ? C.ink : C.ink2}`;
+      k.append(s, el("span", {}, label)); legend.appendChild(k);
+    }
+    const svgEl = document.getElementById("reg-svg");
+    const W = widthOf(svgEl.parentNode), narrow = W < 560;
+    const left = narrow ? 8 : 300, rowH = narrow ? 44 : 30, top = 6, H = top + regs.length * rowH + 30;
+    const svg = d3.select(svgEl).attr("viewBox", `0 0 ${W} ${H}`).attr("height", H);
+    svg.selectAll("*").remove();
+    const x = d3.scaleLinear().domain([-50, 50]).range([left + 10, W - 16]);
+    [-40, -20, 0, 20, 40].forEach((t) => {
+      svg.append("line").attr("class", t === 0 ? "baseline" : "gridline").attr("x1", x(t)).attr("x2", x(t)).attr("y1", top).attr("y2", H - 28);
+      svg.append("text").attr("x", x(t)).attr("y", H - 14).attr("text-anchor", "middle").text(t > 0 ? `+${t}` : t);
+    });
+    svg.append("text").attr("x", x(-50)).attr("y", H - 1).text("← closer to US");
+    svg.append("text").attr("x", x(50)).attr("y", H - 1).attr("text-anchor", "end").text("closer to China →");
+    regs.forEach((d, i) => {
+      const cy = top + i * rowH + (narrow ? 30 : rowH / 2);
+      svg.append("text").attr("class", "ink").attr("x", narrow ? x(-50) : left - 8).attr("y", narrow ? cy - 14 : cy + 4)
+        .attr("text-anchor", narrow ? "start" : "end").text(d.r);
+      svg.append("line").attr("stroke", C.axis).attr("stroke-width", 2).attr("x1", x(d.a)).attr("x2", x(d.b)).attr("y1", cy).attr("y2", cy);
+      svg.append("circle").attr("cx", x(d.a)).attr("cy", cy).attr("r", 4).attr("fill", C.surface).attr("stroke", C.ink2).attr("stroke-width", 2);
+      svg.append("circle").attr("cx", x(d.b)).attr("cy", cy).attr("r", 5).attr("fill", C.ink).attr("stroke", C.surface).attr("stroke-width", 2);
+      svg.append("rect").attr("x", 0).attr("y", cy - rowH / 2).attr("width", W).attr("height", rowH).attr("fill", "transparent")
+        .on("pointermove", (event) => showTip(event, (t) => { tipTitle(t, d.r); tipRow(t, fmtSigned(d.a), "in 2000"); tipRow(t, fmtSigned(d.b), "in 2024"); }))
+        .on("pointerleave", hideTip);
+    });
+  }
+
+  // ---------- method ----------
+  function renderMethod() {
+    const ul = document.getElementById("dim-list");
+    ul.replaceChildren();
+    for (const d of DIMS) {
+      const li = el("li");
+      li.append(el("b", {}, DIM_LABELS[d] + ": "), el("span", { class: "desc" }, meta.china_spec[d].map((i) => i.description).join("; ")));
+      ul.appendChild(li);
+    }
+    document.getElementById("generated").textContent = `Data exported ${meta.generated}.`;
+  }
+
+  // ---------- wiring ----------
+  function syncYear() {
+    mapYear.value = state.year; rankYear.value = state.year;
+    renderMap(); renderRanking(); renderProfile();
+  }
+  function renderAll() {
+    renderKpis(); renderMap(); renderRanking(); renderProfile(); renderNetwork();
+    renderLoansVotes(); renderTaiwan(); renderRegions(); renderMethod();
+  }
+  renderAll();
+  let resizeTimer;
+  window.addEventListener("resize", () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => { renderProfile(); renderTaiwan(); renderRegions(); }, 150);
+  });
+})().catch((err) => {
+  const m = document.createElement("p");
+  m.className = "wrap note";
+  m.textContent = "The dashboard could not load its data: " + err.message;
+  document.querySelector("main").prepend(m);
+});

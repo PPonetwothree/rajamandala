@@ -26,14 +26,18 @@ def switches() -> pd.DataFrame:
     return s.drop_duplicates("iso3", keep="last")
 
 
-def main() -> None:
+OUTCOMES = {
+    "china_vote_agree": "UN vote agreement with China (0-1)",
+    "imports_from_china_share": "Share of imports from China",
+    "loans_pct_gdp": "Chinese loan commitments that year (% of GDP)",
+}
+
+
+def event_study() -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Returns (switches, rows): one row per switcher and year relative to the switch (k)."""
     p = pd.read_parquet(ROOT / "data" / "processed" / "panel.parquet")
     p["loans_pct_gdp"] = 100 * p["loans_usd"] / p["gdp_usd"]
-    outcomes = {
-        "china_vote_agree": "UN vote agreement with China (0-1)",
-        "imports_from_china_share": "Share of imports from China",
-        "loans_pct_gdp": "Chinese loan commitments that year (% of GDP)",
-    }
+    outcomes = OUTCOMES
     s = switches()
     ever_roc = set(pd.read_csv(REF)["iso3"])
     # comparison group: never recognized Taipei; for loans, only countries AidData covers
@@ -48,7 +52,12 @@ def main() -> None:
             y = ev.switch_year + k
             if y in c.index and y in base.index:
                 rows.append({"iso3": ev.iso3, "k": k, **{o: c.at[y, o] - base.at[y, o] for o in outcomes}})
-    e = pd.DataFrame(rows)
+    return s, pd.DataFrame(rows)
+
+
+def main() -> None:
+    outcomes = OUTCOMES
+    s, e = event_study()
 
     summary = e.groupby("k")[list(outcomes)].agg(["mean", "count"])
     lines = [

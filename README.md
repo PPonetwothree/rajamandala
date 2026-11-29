@@ -4,6 +4,23 @@
 
 Rajamandala is a **China Influence Index**. It scores about 190 countries from 0 to 100 for each year from 2000 to 2025, across 8 dimensions of influence. Each dimension is also a layer of a multilayer network, so the project produces both a ranking and a graph. A US index built the same way gives the headline measure: China's influence relative to America's.
 
+## Dashboard
+
+**Live site: https://pponetwothree.github.io/rajamandala/** — world map with a year slider (China
+index, or China vs US), a sortable ranking, country profiles, the UN voting network and the
+headline findings. Light and dark themes; works on phones.
+
+It is a static site in `web/` (plain HTML + D3, vendored so it needs no CDN) reading JSON
+exported from the pipeline. To refresh it after a rebuild:
+
+```bash
+pip install -e ".[tools]"
+python tools/export_web.py          # writes web/data/*.json
+cd web && python -m http.server     # preview at http://localhost:8000
+```
+
+Pushing changes under `web/` redeploys it through `.github/workflows/pages.yml`.
+
 ## The 8 dimensions
 
 | Dimension | Example indicators |
@@ -41,7 +58,9 @@ rajamandala/loaders/    one module per source: download() raw files, load() tidy
 rajamandala/build.py    raw files -> data/processed/{panel,edges,index}.parquet
 data/raw/               untouched downloads (not committed)
 analysis/               one script per research question; results in analysis/results/
-api/  web/  paper/      Phases 7-8
+web/                    static dashboard (GitHub Pages); data in web/data/
+tools/                  reference-table builder and dashboard export
+api/  paper/            later phases
 tests/                  pytest suite
 ```
 

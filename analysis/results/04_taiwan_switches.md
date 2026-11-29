@@ -42,20 +42,20 @@ Average difference, 5 years before: +0.027; switch year and 5 after: +0.058 (cha
 
 ## Chinese loan commitments that year (% of GDP)
 
-Average difference, 5 years before: -0.889; switch year and 5 after: -0.043 (change +0.846).
+Average difference, 5 years before: -0.891; switch year and 5 after: -0.047 (change +0.844).
 
 |   k |   difference |   countries |
 |----:|-------------:|------------:|
-|  -5 |       -1.008 |          14 |
-|  -4 |       -0.866 |          16 |
-|  -3 |       -0.844 |          17 |
-|  -2 |       -0.865 |          17 |
-|  -1 |       -0.88  |          17 |
-|   0 |        1.923 |          17 |
-|   1 |       -0.582 |          16 |
-|   2 |       -0.593 |          16 |
-|   3 |       -0.583 |          14 |
-|   4 |       -0.314 |          11 |
-|   5 |       -0.587 |          10 |
+|  -5 |       -1.011 |          14 |
+|  -4 |       -0.869 |          16 |
+|  -3 |       -0.846 |          17 |
+|  -2 |       -0.866 |          17 |
+|  -1 |       -0.881 |          17 |
+|   0 |        1.921 |          17 |
+|   1 |       -0.585 |          16 |
+|   2 |       -0.595 |          16 |
+|   3 |       -0.587 |          14 |
+|   4 |       -0.321 |          11 |
+|   5 |       -0.595 |          10 |
 
 Descriptive only: switchers differ from other countries in many ways; Phase 5 adds synthetic controls for a causal estimate.
