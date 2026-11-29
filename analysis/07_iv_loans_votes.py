@@ -4,9 +4,10 @@ Result 2 found that countries borrowing more from China vote more like China, bu
 country's voting does not follow its own borrowing. Fixed effects alone cannot rule out reverse
 causality (China lends more to countries that are moving its way) or shocks hitting both.
 
-Instrument, following Dreher, Fuchs, Parks, Strange and Tierney (2021, "Aid, China, and
-Growth", AEJ: Economic Policy): China's lending capacity shifts with its foreign-exchange
-reserves, for reasons unrelated to any one borrower. Countries that borrow from China in most
+Instrument, adapted from Dreher, Fuchs, Parks, Strange and Tierney (2021, "Aid, China, and
+Growth", AEJ: Economic Policy, whose main specification uses China's steel production as the
+capacity shifter): China's lending capacity shifts with its foreign-exchange reserves, for
+reasons unrelated to any one borrower. Countries that borrow from China in most
 years are more exposed to those shifts. So
 
     z[i,t] = log(China's reserves[t-2]) x p[i]

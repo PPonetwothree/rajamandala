@@ -1,7 +1,7 @@
 {
  "version": "v1",
  "generated": "2026-11-29",
- "license": "not yet chosen for the scores (set at release); every source keeps its own terms",
+ "license": "Scores CC BY 4.0 (see LICENSE-DATA.md); every source keeps its own terms",
  "fields": {
   "scores": [
    "score",

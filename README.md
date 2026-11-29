@@ -4,6 +4,14 @@
 
 Rajamandala is a **China Influence Index**. It scores about 190 countries from 0 to 100 for each year from 2000 to 2025, across 8 dimensions of influence. Each dimension is also a layer of a multilayer network, so the project produces both a ranking and a graph. A US index built the same way gives the headline measure: China's influence relative to America's.
 
+## Paper, citation and licence
+
+- **Paper:** [paper/rajamandala.pdf](paper/rajamandala.pdf) (also on the site at `/paper/`); rebuild with `bash paper/build.sh`.
+- **Cite:** PPonetwothree (2026). *Rajamandala: a China Influence Index, 2000-2024.* https://github.com/PPonetwothree/rajamandala
+  (GitHub's "Cite this repository" button reads `CITATION.cff`; a Zenodo DOI is added at release).
+- **Licence:** code under MIT (`LICENSE`); scores, data, results and paper under CC BY 4.0
+  (`LICENSE-DATA.md`). The underlying sources keep their own terms.
+
 ## Dashboard
 
 **Live site: https://pponetwothree.github.io/rajamandala/**
@@ -184,10 +192,14 @@ only starts in 2009.
 
 **4. Switching recognition from Taipei to Beijing** (`04_taiwan_switches.md` descriptive;
 `08_synthetic_control.md` causal). Each switcher was compared with a synthetic look-alike built
-from countries that always recognized Beijing. Chinese loans jump by about 1.8% of GDP a year
-after a switch (placebo p = 0.007). The rise in imports from China seen in the simple
-before/after comparison (+2.5 points) is not distinguishable from chance (p = 0.31), and UN
-voting does not change (p = 0.55). Money follows recognition; votes and trade do not measurably.
+from countries that always recognized Beijing (11 switchers, 2005-2021). Chinese-financed projects
+arrive at once: about 17.5 more over three years than the look-alikes (median switcher +22.7;
+p < 0.001, robust to leaving out any one country). As a share of GDP, Chinese finance (loans and
+grants) rises 2.3 points, but that average is driven by small states: the median switcher gains
+0.5 points, and without Kiribati the average is 1.0 point (p = 0.08). (A first version counted
+loans only; its significant effect came almost entirely from Kiribati, because other small states
+received grants.) Imports from China (+2.5 points, p = 0.30) and UN voting (p = 0.55) show no
+measurable change. Projects and money follow recognition; votes and trade do not measurably.
 
 **5. How robust is the ranking?** (`05_sensitivity.md`, Phase 3) Every alternative choice keeps a
 rank correlation of at least 0.92 with the published 2021 ranking: data-driven (PCA) weights
@@ -215,7 +227,7 @@ instrumental-variable test (China's foreign-exchange reserves two years earlier 
 country borrows from China, after Dreher et al. 2021; first-stage F = 26.7) finds no effect of
 lending on agreement with China: -0.045 per log-point (95% CI -0.100 to +0.009), and +0.006
 (-0.086 to +0.098) with a separate trend for frequent borrowers. Together with result 2 and the
-Taiwan result: China lends to countries already aligned with it, and recognition brings loans,
+Taiwan result: China lends to countries already aligned with it, and recognition brings projects,
 but loans do not move votes.
 
 **8. Forecasting the China-US lean to 2027** (`09_forecast.md`) Gradient-boosted trees,

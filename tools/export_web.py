@@ -222,7 +222,7 @@ def api(idx: pd.DataFrame, panel: pd.DataFrame, cdict: dict, find: dict) -> int:
         (base / "countries" / f"{iso3}.json").write_text(json.dumps(doc, separators=(",", ":"), ensure_ascii=False))
         listing.append({"iso3": iso3, "name": c["name"], "region": c["region"], "url": f"countries/{iso3}.json"})
     (base / "countries.json").write_text(json.dumps({
-        "version": "v1", "generated": date.today().isoformat(), "license": "not yet chosen for the scores (set at release); every source keeps its own terms",
+        "version": "v1", "generated": date.today().isoformat(), "license": "Scores CC BY 4.0 (see LICENSE-DATA.md); every source keeps its own terms",
         "fields": {"scores": FIELDS, "indicators": inds}, "countries": listing}, ensure_ascii=False, indent=1))
     return len(listing)
 

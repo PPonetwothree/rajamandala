@@ -1,9 +1,89 @@
 {
+ "finance_pct_gdp_3y": {
+  "label": "Chinese official finance, loans and grants, % of GDP (3-year average)",
+  "unit": "pp of GDP",
+  "effect": 2.269,
+  "p": 0.0005,
+  "k": [
+   -6,
+   -5,
+   -4,
+   -3,
+   -2,
+   -1,
+   0,
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "gap": [
+   -0.0007,
+   -0.0009,
+   -0.0013,
+   -0.0007,
+   -0.0007,
+   -0.0001,
+   1.525,
+   2.0488,
+   3.3027,
+   2.3651,
+   1.394,
+   1.2085
+  ],
+  "n": 11,
+  "median": 0.4916,
+  "loo_min": 0.9552,
+  "loo_min_without": "KIR",
+  "loo_max_p": 0.081,
+  "loo_max_p_without": "KIR"
+ },
+ "projects_3y": {
+  "label": "Chinese-financed projects (3-year sum)",
+  "unit": "projects",
+  "effect": 17.4954,
+  "p": 0.0005,
+  "k": [
+   -6,
+   -5,
+   -4,
+   -3,
+   -2,
+   -1,
+   0,
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "gap": [
+   0.055,
+   -0.0728,
+   -0.0576,
+   -0.0338,
+   0.0195,
+   -0.018,
+   3.5886,
+   12.4256,
+   24.7249,
+   29.1718,
+   23.3135,
+   15.8775
+  ],
+  "n": 11,
+  "median": 22.7444,
+  "loo_min": 16.4249,
+  "loo_min_without": "KIR",
+  "loo_max_p": 0.001,
+  "loo_max_p_without": "CRI"
+ },
  "imports_from_china_share": {
   "label": "Share of imports from China",
   "unit": "pp",
   "effect": 2.5452,
-  "p": 0.3123,
+  "p": 0.3018,
   "k": [
    -6,
    -5,
@@ -32,48 +112,18 @@
    4.1843,
    0.3353
   ],
-  "n": 11
- },
- "loans_pct_gdp_3y": {
-  "label": "Chinese loans, % of GDP (3-year average)",
-  "unit": "pp of GDP",
-  "effect": 1.7536,
-  "p": 0.0075,
-  "k": [
-   -6,
-   -5,
-   -4,
-   -3,
-   -2,
-   -1,
-   0,
-   1,
-   2,
-   3,
-   4,
-   5
-  ],
-  "gap": [
-   -0.0,
-   -0.0,
-   -0.0,
-   -0.0,
-   -0.0,
-   -0.0,
-   1.6992,
-   1.9651,
-   1.9725,
-   0.0841,
-   0.0669,
-   0.1158
-  ],
-  "n": 9
+  "n": 11,
+  "median": 1.7727,
+  "loo_min": 1.6291,
+  "loo_min_without": "GMB",
+  "loo_max_p": 0.4868,
+  "loo_max_p_without": "GMB"
  },
  "china_vote_agree": {
   "label": "UN vote agreement with China",
   "unit": "",
   "effect": 0.0066,
-  "p": 0.5487,
+  "p": 0.5517,
   "k": [
    -6,
    -5,
@@ -102,6 +152,11 @@
    0.031,
    -0.0098
   ],
-  "n": 11
+  "n": 11,
+  "median": 0.012,
+  "loo_min": -0.0014,
+  "loo_min_without": "SLB",
+  "loo_max_p": 0.9075,
+  "loo_max_p_without": "SLB"
  }
 }

@@ -1,0 +1,11 @@
+{
+  "title": "Rajamandala: a China Influence Index, 2000-2024",
+  "upload_type": "software",
+  "creators": [{"name": "PPonetwothree"}],
+  "description": "An open index of ties to China for up to 213 economies a year, 2000-2024, on eight dimensions (economic, financial, infrastructure, technology, security, diplomatic, institutional, soft power), with a like-for-like comparison with the United States, network analysis of UN voting blocs, and causal tests of whether Chinese lending moves UN votes. Includes the data pipeline, all results, a static dashboard, CSV downloads, a JSON API and the paper. Code: MIT. Scores, data and paper: CC BY 4.0; underlying sources keep their own terms (see LICENSE-DATA.md).",
+  "license": "MIT",
+  "keywords": ["China", "international relations", "composite index", "network analysis", "development finance", "UN voting"],
+  "related_identifiers": [
+    {"identifier": "https://pponetwothree.github.io/rajamandala/", "relation": "isDocumentedBy", "resource_type": "other"}
+  ]
+}

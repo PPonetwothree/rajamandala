@@ -160,7 +160,7 @@ def test_dashboard_has_phase5_results():
     for key in ("iv", "synth", "forecast", "links"):
         assert key in f, key
     assert f["iv"]["first_stage_f"] > 10
-    assert set(f["synth"]) == {"imports_from_china_share", "loans_pct_gdp_3y", "china_vote_agree"}
+    assert set(f["synth"]) == {"finance_pct_gdp_3y", "projects_3y", "imports_from_china_share", "china_vote_agree"}
 
 
 def test_validation_against_fbic():

@@ -556,9 +556,9 @@
 
   // Taiwan switches: synthetic-control gaps (analysis/08_synthetic_control.py)
   const SC = findings.synth;
-  const twOrder = ["loans_pct_gdp_3y", "imports_from_china_share", "china_vote_agree"];
-  const twShort = { imports_from_china_share: "Imports from China", loans_pct_gdp_3y: "Chinese loans", china_vote_agree: "UN votes" };
-  let twSel = "loans_pct_gdp_3y";
+  const twOrder = ["projects_3y", "finance_pct_gdp_3y", "imports_from_china_share", "china_vote_agree"];
+  const twShort = { projects_3y: "Chinese projects", finance_pct_gdp_3y: "Chinese finance", imports_from_china_share: "Imports", china_vote_agree: "UN votes" };
+  let twSel = "projects_3y";
   const twToggle = document.getElementById("tw-toggle");
   twOrder.forEach((o) => {
     const b = el("button", { type: "button", role: "radio", "aria-checked": String(o === twSel) }, twShort[o]);
@@ -568,7 +568,7 @@
   function renderTaiwan() {
     const s = SC[twSel];
     const unit = s.unit ? " " + s.unit : "";
-    const dp = twSel === "china_vote_agree" ? 3 : 1;
+    const dp = twSel === "china_vote_agree" ? 3 : twSel === "projects_3y" ? 0 : 1;
     const f = (v) => (v > 0 ? "+" : "") + d3.format(`.${dp}f`)(v);
     const pts = s.k.map((k, i) => [k, s.gap[i]]);
     const vals = pts.map((p) => p[1]);
@@ -577,8 +577,9 @@
     const sig = s.p < 0.05 ? "a clear effect" : "not distinguishable from chance";
     document.getElementById("tw-sub").textContent =
       `Gap between ${s.n} switching countries and synthetic look-alikes built from countries that always recognized Beijing. ` +
-      `${s.label}: average ${f(s.effect)}${unit} after the switch (placebo p = ${s.p.toFixed(3)}, ${sig}).` +
-      (twSel === "loans_pct_gdp_3y" ? " Loan data end in 2021, so years +3 to +5 cover only the earlier switchers." : "");
+      `${s.label}: average ${f(s.effect)}${unit} after the switch (placebo p ${s.p < 0.001 ? "< 0.001" : "= " + s.p.toFixed(3)}, ${sig}; ` +
+      `median switcher ${f(s.median)}${unit}).` +
+      (twSel === "projects_3y" || twSel === "finance_pct_gdp_3y" ? " AidData ends in 2021, so the last years after a switch cover only the earlier switchers." : "");
     lineChart(document.getElementById("tw-svg"), {
       series: [{ name: "Switchers minus look-alikes", color: C.china, points: pts, dots: true }],
       xDomain: [-6, 5], yDomain: [lo - pad, hi + pad],

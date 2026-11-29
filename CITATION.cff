@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use Rajamandala, please cite it as below."
+title: "Rajamandala: a China Influence Index, 2000-2024"
+type: software
+authors:
+  - name: "PPonetwothree"
+version: "1.0.0"
+date-released: "2026-11-29"
+license: MIT
+repository-code: "https://github.com/PPonetwothree/rajamandala"
+url: "https://pponetwothree.github.io/rajamandala/"
+abstract: >-
+  An open index of ties to China for up to 213 economies a year, 2000-2024, on eight dimensions
+  (economic, financial, infrastructure, technology, security, diplomatic, institutional, soft power),
+  with a like-for-like US comparison and causal tests of whether Chinese lending moves UN votes.
+  Code is MIT-licensed; scores, data and paper are CC BY 4.0.
+keywords:
+  - China
+  - international relations
+  - composite index
+  - network analysis
+  - development finance
+  - UN voting

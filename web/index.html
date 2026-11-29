@@ -20,7 +20,7 @@
       <button id="theme-toggle" class="ghost" type="button">Dark theme</button>
     </div>
     <nav class="wrap tabs" aria-label="Sections">
-      <a href="#map">Map</a><a href="#ranking">Ranking</a><a href="#profile">Country</a><a href="#network">Network</a><a href="#flows">Flows</a><a href="#blocs">Blocs</a><a href="#findings">Findings</a><a href="#method">Method &amp; sources</a>
+      <a href="#map">Map</a><a href="#ranking">Ranking</a><a href="#profile">Country</a><a href="#network">Network</a><a href="#flows">Flows</a><a href="#blocs">Blocs</a><a href="#findings">Findings</a><a href="paper/">Paper</a><a href="#method">Method &amp; sources</a>
     </nav>
   </header>
 
@@ -143,7 +143,7 @@
           <div id="lv-table"></div>
         </article>
         <article>
-          <h3>Switching recognition from Taipei to Beijing brings Chinese loans, not new votes</h3>
+          <h3>Switching recognition from Taipei to Beijing brings Chinese projects and money, not new votes</h3>
           <p id="tw-sub"></p>
           <div class="seg small" role="radiogroup" aria-label="Outcome" id="tw-toggle"></div>
           <div class="chart-box"><svg id="tw-svg" role="img" aria-label="Event study around switches of recognition"></svg></div>
@@ -172,18 +172,20 @@
           <h3>Sources</h3>
           <ul class="sources">
             <li><a href="https://doi.org/10.7910/DVN/LEJUQZ">UN General Assembly voting data</a> (Voeten, Strezhnev &amp; Bailey, Harvard Dataverse)</li>
-            <li><a href="https://www.aiddata.org/data/aiddatas-global-chinese-development-finance-dataset-version-3-0">AidData Global Chinese Development Finance 3.0</a> and <a href="https://www.aiddata.org/data/chinas-global-public-diplomacy-dashboard-dataset-version-3">China's Global Public Diplomacy 3.0</a> (CC BY 4.0)</li>
+            <li><a href="https://www.aiddata.org/data/aiddatas-global-chinese-development-finance-dataset-version-3-0">AidData Global Chinese Development Finance 3.0</a> and <a href="https://www.aiddata.org/data/chinas-global-public-diplomacy-dashboard-dataset-version-3">China's Global Public Diplomacy 3.0</a></li>
             <li><a href="https://comtradeplus.un.org/">UN Comtrade</a> (merchandise trade)</li>
             <li><a href="https://www.sipri.org/databases/armstransfers">SIPRI Arms Transfers Database</a></li>
             <li><a href="https://data.worldbank.org/">World Bank</a> World Development Indicators and International Debt Statistics (CC BY 4.0)</li>
             <li><a href="https://data.imf.org/">IMF</a> Direct Investment Positions</li>
             <li>Membership and Taiwan-recognition tables built from Wikipedia (CC BY-SA 4.0), each row linked to its page in the repository</li>
           </ul>
-          <p class="note">Source data remains under its owners' terms; this site publishes derived scores with attribution. Map: Natural Earth via world-atlas. Charts: D3.</p>
+          <p class="note">Code: MIT licence. Scores, data and paper: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, credit "PPonetwothree (2026), Rajamandala". Source data remain under their owners' terms (see <a href="https://github.com/PPonetwothree/rajamandala/blob/main/LICENSE-DATA.md">LICENSE-DATA.md</a>). Map: Natural Earth via world-atlas. Charts: D3.</p>
         </div>
       </div>
       <h3>Download and reuse</h3>
       <ul class="sources">
+        <li><a href="story/">Short read: Does China buy friends?</a> (five-minute summary) and a <a href="paper/rajamandala_demo.mp4">100-second video tour</a> of this dashboard</li>
+        <li><a href="paper/">The paper</a> (also as <a href="paper/rajamandala.pdf">PDF</a>): method, results, causal tests and validation</li>
         <li><a href="downloads/rajamandala_scores_2000_2024.csv" download>Scores, every country and year (CSV)</a></li>
         <li><a href="downloads/rajamandala_indicators_2000_2024.csv" download>All indicators, every country and year (CSV)</a></li>
         <li>JSON API: <a href="api/v1/countries.json">api/v1/countries.json</a> lists every country; <code>api/v1/countries/&lt;ISO3&gt;.json</code> holds its scores, indicators, likely-rank range, 2027 forecast and voting-bloc membership by year (e.g. <a href="api/v1/countries/PAK.json">PAK</a>).</li>

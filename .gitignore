@@ -9,3 +9,4 @@ data/processed/
 *.duckdb
 node_modules/
 build/
+paper/demo/

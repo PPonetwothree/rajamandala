@@ -5,8 +5,10 @@ recognized Beijing throughout 2000-2024, matched on the outcome's path in the 6 
 switch, and follow the gap for the switch year and 5 years after. Inference by placebos: every
 donor is treated as if it had switched in the same year.
 
-Outcomes: share of imports from China; Chinese loan commitments (% of GDP, 3-year average);
-UN vote agreement with China.
+Outcomes: Chinese official finance, loans and grants (% of GDP, 3-year average); number of
+Chinese-financed projects (3-year sum, not inflated by tiny economies); share of imports from
+China; UN vote agreement with China. Robustness: the pooled effect with each switcher left out
+in turn, and the median switcher, so that no single country carries the result.
 
     python analysis/08_synthetic_control.py
 """
@@ -18,6 +20,7 @@ import numpy as np
 import pandas as pd
 
 from rajamandala.causal import synth_gap
+from rajamandala.loaders import aiddata
 from rajamandala.reference_data import taiwan_panel
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -25,8 +28,9 @@ OUT = ROOT / "analysis" / "results"
 PRE, POST = range(-6, 0), range(0, 6)
 DRAWS = 2000
 OUTCOMES = {
+    "finance_pct_gdp_3y": ("Chinese official finance, loans and grants, % of GDP (3-year average)", 1, "pp of GDP", 2021),
+    "projects_3y": ("Chinese-financed projects (3-year sum)", 1, "projects", 2021),
     "imports_from_china_share": ("Share of imports from China", 100, "pp", 2024),
-    "loans_pct_gdp_3y": ("Chinese loans, % of GDP (3-year average)", 1, "pp of GDP", 2021),
     "china_vote_agree": ("UN vote agreement with China", 1, "", 2024),
 }
 
@@ -34,8 +38,17 @@ OUTCOMES = {
 def load():
     p = pd.read_parquet(ROOT / "data" / "processed" / "panel.parquet")
     p = p[~p["open_registry"]].sort_values(["iso3", "year"]).copy()
-    p["loans_pct_gdp"] = 100 * p["loans_usd"] / p["gdp_usd"]
-    p["loans_pct_gdp_3y"] = p.groupby("iso3")["loans_pct_gdp"].transform(lambda s: s.rolling(3, min_periods=3).mean())
+    # all Chinese official finance (loans, grants, other) and project counts, from AidData
+    proj = aiddata.load()
+    agg = proj.groupby(["iso3", "year"]).agg(finance_usd=("usd_nominal", "sum"), projects=("record_id", "size")).reset_index()
+    p = p.merge(agg, how="left")
+    covered = p["aiddata_covered"] & (p["year"] <= 2021)
+    for c in ("finance_usd", "projects"):
+        p.loc[covered, c] = p.loc[covered, c].fillna(0)
+    p["finance_pct_gdp"] = 100 * p["finance_usd"] / p["gdp_usd"]
+    g = p.groupby("iso3")
+    p["finance_pct_gdp_3y"] = g["finance_pct_gdp"].transform(lambda s: s.rolling(3, min_periods=1).mean())
+    p["projects_3y"] = g["projects"].transform(lambda s: s.rolling(3, min_periods=1).sum())
     tw = taiwan_panel(sorted(p["iso3"].unique()), range(2000, 2025))
     always_prc = set(tw.groupby("iso3")["recognizes_roc"].max().loc[lambda s: s == 0].index)
     spells = pd.read_csv(ROOT / "rajamandala" / "reference" / "taiwan_recognition.csv")
@@ -86,6 +99,17 @@ def pooled(results, rng):
     return actual, pre_actual, p, path
 
 
+def robustness(results, rng):
+    """Leave each switcher out in turn; and the median switcher's average post gap."""
+    loo = {}
+    for k in results:
+        rest = {c: r for c, r in results.items() if c != k}
+        eff, _, p, _ = pooled(rest, rng)
+        loo[k] = (eff, p)
+    med = float(np.median([r["gap"][r["gap"].index >= 0].mean() for r in results.values()]))
+    return loo, med
+
+
 def main() -> None:
     p, switches, donors = load()
     rng = np.random.default_rng(11)
@@ -106,13 +130,21 @@ def main() -> None:
     for outcome, (label, scale, unit, last_year) in OUTCOMES.items():
         res = run(p, switches, donors, outcome, last_year, scale)
         actual, pre_actual, pval, path = pooled(res, rng)
+        loo, med = robustness(res, rng)
+        worst_k = max(loo, key=lambda k: loo[k][1])
+        lo_k = min(loo, key=lambda k: loo[k][0])
         u = f" {unit}" if unit else ""
-        fmt = "{:+.1f}" if scale == 100 or unit.startswith("pp of") else "{:+.3f}"
+        fmt = "{:+.1f}" if scale == 100 or unit.startswith("pp of") or unit == "projects" else "{:+.3f}"
         lines += [
             f"## {label}",
             "",
             f"**Average effect after the switch: {fmt.format(actual)}{u}** (pooled placebo p = {pval:.3f}; "
             f"average pre-switch gap {fmt.format(pre_actual)}{u}, {len(res)} switchers).",
+            "",
+            f"Robustness: median switcher {fmt.format(med)}{u}. Leaving one switcher out at a time, the pooled "
+            f"effect ranges from {fmt.format(min(v[0] for v in loo.values()))}{u} (without {lo_k}) to "
+            f"{fmt.format(max(v[0] for v in loo.values()))}{u}; the largest p-value is {loo[worst_k][1]:.3f} "
+            f"(without {worst_k}).",
             "",
             "| Years from switch | " + " | ".join(str(k) for k in path.index) + " |",
             "| --- | " + " | ".join("---" for _ in path.index) + " |",
@@ -129,7 +161,9 @@ def main() -> None:
         lines.append("")
         export[outcome] = {"label": label, "unit": unit, "effect": round(float(actual), 4), "p": round(float(pval), 4),
                            "k": [int(k) for k in path.index], "gap": [round(float(v), 4) for v in path],
-                           "n": len(res)}
+                           "n": len(res), "median": round(med, 4),
+                           "loo_min": round(float(min(v[0] for v in loo.values())), 4), "loo_min_without": lo_k,
+                           "loo_max_p": round(float(loo[worst_k][1]), 4), "loo_max_p_without": worst_k}
     lines += [
         "Caveats: few switchers, short pre-periods, and switches can coincide with other changes "
         "(a new government, an election). Synthetic controls handle differences that show up in the "

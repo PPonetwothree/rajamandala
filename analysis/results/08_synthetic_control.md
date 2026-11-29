@@ -4,9 +4,59 @@ Donor pool: 121 AidData-covered countries that recognized Beijing throughout 200
 
 Switches: GRD 2005, SEN 2005, TCD 2006, CRI 2007, MWI 2008, GMB 2013, STP 2016, BFA 2018, DOM 2018, SLV 2018, KIR 2019, SLB 2019, NIC 2021.
 
+## Chinese official finance, loans and grants, % of GDP (3-year average)
+
+**Average effect after the switch: +2.3 pp of GDP** (pooled placebo p = 0.000; average pre-switch gap -0.0 pp of GDP, 11 switchers).
+
+Robustness: median switcher +0.5 pp of GDP. Leaving one switcher out at a time, the pooled effect ranges from +1.0 pp of GDP (without KIR) to +2.5 pp of GDP; the largest p-value is 0.081 (without KIR).
+
+| Years from switch | -6 | -5 | -4 | -3 | -2 | -1 | 0 | 1 | 2 | 3 | 4 | 5 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Average gap | -0.0 | -0.0 | -0.0 | -0.0 | -0.0 | -0.0 | +1.5 | +2.0 | +3.3 | +2.4 | +1.4 | +1.2 |
+
+| Switcher | Year | Pre-switch fit (RMSPE) | Average post gap | Placebo p | Main donors |
+| --- | --- | --- | --- | --- | --- |
+| TCD | 2006 | 0.000 | +0.5 pp of GDP | 0.20 | IRQ 0.07, LBY 0.07, CUW 0.07 |
+| CRI | 2007 | 0.000 | +0.0 pp of GDP | 0.51 | OMN 0.08, ISR 0.08, PYF 0.08 |
+| MWI | 2008 | 0.006 | -0.5 pp of GDP | 0.63 | MRT 0.55, TUR 0.45 |
+| GMB | 2013 | 0.000 | +1.2 pp of GDP | 0.35 | BRN 0.20, CUW 0.20, GUM 0.20 |
+| STP | 2016 | 0.000 | +5.2 pp of GDP | 0.01 | SXM 0.25, GUM 0.25, CUW 0.25 |
+| BFA | 2018 | 0.000 | +0.5 pp of GDP | 0.42 | CUW 0.21, PYF 0.21, GUM 0.21 |
+| DOM | 2018 | 0.001 | +0.0 pp of GDP | 0.69 | PYF 0.22, CUW 0.22, GUM 0.22 |
+| SLV | 2018 | 0.000 | +0.1 pp of GDP | 0.45 | CUW 0.20, PYF 0.20, GUM 0.20 |
+| KIR | 2019 | 0.000 | +15.4 pp of GDP | 0.39 | PYF 0.22, CUW 0.22, GUM 0.22 |
+| SLB | 2019 | 0.000 | +2.5 pp of GDP | 0.41 | PYF 0.22, CUW 0.22, GUM 0.22 |
+| NIC | 2021 | 0.002 | +0.1 pp of GDP | 0.42 | TKM 0.24, CUW 0.19, GUM 0.19 |
+
+## Chinese-financed projects (3-year sum)
+
+**Average effect after the switch: +17.5 projects** (pooled placebo p = 0.000; average pre-switch gap -0.0 projects, 11 switchers).
+
+Robustness: median switcher +22.7 projects. Leaving one switcher out at a time, the pooled effect ranges from +16.4 projects (without KIR) to +19.1 projects; the largest p-value is 0.001 (without CRI).
+
+| Years from switch | -6 | -5 | -4 | -3 | -2 | -1 | 0 | 1 | 2 | 3 | 4 | 5 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Average gap | +0.1 | -0.1 | -0.1 | -0.0 | +0.0 | -0.0 | +3.6 | +12.4 | +24.7 | +29.2 | +23.3 | +15.9 |
+
+| Switcher | Year | Pre-switch fit (RMSPE) | Average post gap | Placebo p | Main donors |
+| --- | --- | --- | --- | --- | --- |
+| TCD | 2006 | 0.000 | +15.2 projects | 0.13 | ARG 0.17, GUM 0.17, CUW 0.17 |
+| CRI | 2007 | 0.000 | +7.3 projects | 0.02 | GUM 0.17, CUW 0.17, ARG 0.17 |
+| MWI | 2008 | 0.000 | +22.7 projects | 0.09 | ARG 0.33, OMN 0.13, PYF 0.13 |
+| GMB | 2013 | 0.000 | +5.7 projects | 0.01 | SXM 0.33, PYF 0.33, CUW 0.33 |
+| STP | 2016 | 0.000 | +26.7 projects | 0.01 | SXM 0.50, PYF 0.50 |
+| BFA | 2018 | 0.000 | +26.5 projects | 0.13 | GUM 1.00 |
+| DOM | 2018 | 0.244 | +10.2 projects | 0.38 | GUM 0.53, SXM 0.34, OMN 0.09 |
+| SLV | 2018 | 0.181 | +25.9 projects | 0.33 | GUM 0.96, SOM 0.02, BWA 0.02 |
+| KIR | 2019 | 0.000 | +28.2 projects | 0.01 | GUM 1.00 |
+| SLB | 2019 | 0.000 | +22.8 projects | 0.01 | GUM 1.00 |
+| NIC | 2021 | 0.294 | +1.2 projects | 0.65 | GUM 0.92, TTO 0.08 |
+
 ## Share of imports from China
 
-**Average effect after the switch: +2.5 pp** (pooled placebo p = 0.312; average pre-switch gap +0.0 pp, 11 switchers).
+**Average effect after the switch: +2.5 pp** (pooled placebo p = 0.302; average pre-switch gap +0.0 pp, 11 switchers).
+
+Robustness: median switcher +1.8 pp. Leaving one switcher out at a time, the pooled effect ranges from +1.6 pp (without GMB) to +2.9 pp; the largest p-value is 0.487 (without GMB).
 
 | Years from switch | -6 | -5 | -4 | -3 | -2 | -1 | 0 | 1 | 2 | 3 | 4 | 5 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -26,29 +76,11 @@ Switches: GRD 2005, SEN 2005, TCD 2006, CRI 2007, MWI 2008, GMB 2013, STP 2016, 
 | SLB | 2019 | 0.000 | +8.0 pp | 0.05 | TLS 0.24, SOM 0.21, BHS 0.11 |
 | NIC | 2021 | 0.000 | -0.2 pp | 0.50 | CUB 0.17, BIH 0.12, UGA 0.10 |
 
-## Chinese loans, % of GDP (3-year average)
-
-**Average effect after the switch: +1.8 pp of GDP** (pooled placebo p = 0.007; average pre-switch gap -0.0 pp of GDP, 9 switchers).
-
-| Years from switch | -6 | -5 | -4 | -3 | -2 | -1 | 0 | 1 | 2 | 3 | 4 | 5 |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Average gap | -0.0 | -0.0 | -0.0 | -0.0 | -0.0 | -0.0 | +1.7 | +2.0 | +2.0 | +0.1 | +0.1 | +0.1 |
-
-| Switcher | Year | Pre-switch fit (RMSPE) | Average post gap | Placebo p | Main donors |
-| --- | --- | --- | --- | --- | --- |
-| MWI | 2008 | 0.000 | -0.0 pp of GDP | 0.64 | ISR 0.04, COM 0.04, SRB 0.04 |
-| GMB | 2013 | 0.000 | +0.1 pp of GDP | 0.33 | AFG 0.08, BRB 0.08, BRN 0.08 |
-| STP | 2016 | 0.000 | -0.0 pp of GDP | 0.47 | PSE 0.08, GUM 0.08, LBN 0.08 |
-| BFA | 2018 | 0.000 | +0.2 pp of GDP | 0.35 | SXM 0.06, TLS 0.06, SOM 0.06 |
-| DOM | 2018 | 0.000 | -0.0 pp of GDP | 0.50 | SXM 0.06, SYC 0.06, TLS 0.06 |
-| SLV | 2018 | 0.000 | +0.0 pp of GDP | 0.42 | SXM 0.06, SYC 0.06, CUW 0.06 |
-| KIR | 2019 | 0.000 | +15.7 pp of GDP | 0.03 | SXM 0.06, TON 0.06, SYC 0.06 |
-| SLB | 2019 | 0.000 | -0.0 pp of GDP | 0.15 | SXM 0.06, TON 0.06, SYC 0.06 |
-| NIC | 2021 | 0.000 | -0.1 pp of GDP | 0.38 | LBN 0.16, TTO 0.05, TKM 0.04 |
-
 ## UN vote agreement with China
 
-**Average effect after the switch: +0.007** (pooled placebo p = 0.549; average pre-switch gap +0.002, 11 switchers).
+**Average effect after the switch: +0.007** (pooled placebo p = 0.552; average pre-switch gap +0.002, 11 switchers).
+
+Robustness: median switcher +0.012. Leaving one switcher out at a time, the pooled effect ranges from -0.001 (without SLB) to +0.015; the largest p-value is 0.908 (without SLB).
 
 | Years from switch | -6 | -5 | -4 | -3 | -2 | -1 | 0 | 1 | 2 | 3 | 4 | 5 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
