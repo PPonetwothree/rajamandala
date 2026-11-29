@@ -1,0 +1,1328 @@
+{
+ "version": "v1",
+ "generated": "2026-11-29",
+ "license": "not yet chosen for the scores (set at release); every source keeps its own terms",
+ "fields": {
+  "scores": [
+   "score",
+   "economic",
+   "financial",
+   "infrastructure",
+   "technology",
+   "security",
+   "diplomatic",
+   "institutional",
+   "soft_power",
+   "china_common",
+   "us_common",
+   "relative",
+   "relative_trend"
+  ],
+  "indicators": [
+   "imports_from_china_share",
+   "exports_to_china_gdp",
+   "chinese_loans_gdp",
+   "chinese_debt_share",
+   "chinese_fdi_gdp",
+   "bri_projects",
+   "port_projects",
+   "telecom_projects",
+   "arms_imports_china_share",
+   "joint_exercises",
+   "unga_vote_similarity",
+   "recognizes_prc",
+   "high_level_visits",
+   "shared_memberships",
+   "confucius_per_million",
+   "students_in_china",
+   "media_partnerships",
+   "media_tone",
+   "imports_from_us_share",
+   "exports_to_us_gdp",
+   "us_fdi_gdp",
+   "arms_imports_us_share",
+   "unga_vote_similarity_us",
+   "us_memberships"
+  ]
+ },
+ "countries": [
+  {
+   "iso3": "ABW",
+   "name": "Aruba",
+   "region": "Latin America & Caribbean",
+   "url": "countries/ABW.json"
+  },
+  {
+   "iso3": "AFG",
+   "name": "Afghanistan",
+   "region": "Middle East, North Africa, Afghanistan & Pakistan",
+   "url": "countries/AFG.json"
+  },
+  {
+   "iso3": "AGO",
+   "name": "Angola",
+   "region": "Sub-Saharan Africa",
+   "url": "countries/AGO.json"
+  },
+  {
+   "iso3": "ALB",
+   "name": "Albania",
+   "region": "Europe & Central Asia",
+   "url": "countries/ALB.json"
+  },
+  {
+   "iso3": "AND",
+   "name": "Andorra",
+   "region": "Europe & Central Asia",
+   "url": "countries/AND.json"
+  },
+  {
+   "iso3": "ARE",
+   "name": "United Arab Emirates",
+   "region": "Middle East, North Africa, Afghanistan & Pakistan",
+   "url": "countries/ARE.json"
+  },
+  {
+   "iso3": "ARG",
+   "name": "Argentina",
+   "region": "Latin America & Caribbean",
+   "url": "countries/ARG.json"
+  },
+  {
+   "iso3": "ARM",
+   "name": "Armenia",
+   "region": "Europe & Central Asia",
+   "url": "countries/ARM.json"
+  },
+  {
+   "iso3": "ASM",
+   "name": "American Samoa",
+   "region": "East Asia & Pacific",
+   "url": "countries/ASM.json"
+  },
+  {
+   "iso3": "ATG",
+   "name": "Antigua and Barbuda",
+   "region": "Latin America & Caribbean",
+   "url": "countries/ATG.json"
+  },
+  {
+   "iso3": "AUS",
+   "name": "Australia",
+   "region": "East Asia & Pacific",
+   "url": "countries/AUS.json"
+  },
+  {
+   "iso3": "AUT",
+   "name": "Austria",
+   "region": "Europe & Central Asia",
+   "url": "countries/AUT.json"
+  },
+  {
+   "iso3": "AZE",
+   "name": "Azerbaijan",
+   "region": "Europe & Central Asia",
+   "url": "countries/AZE.json"
+  },
+  {
+   "iso3": "BDI",
+   "name": "Burundi",
+   "region": "Sub-Saharan Africa",
+   "url": "countries/BDI.json"
+  },
+  {
+   "iso3": "BEL",
+   "name": "Belgium",
+   "region": "Europe & Central Asia",
+   "url": "countries/BEL.json"
+  },
+  {
+   "iso3": "BEN",
+   "name": "Benin",
+   "region": "Sub-Saharan Africa",
+   "url": "countries/BEN.json"
+  },
+  {
+   "iso3": "BFA",
+   "name": "Burkina Faso",
+   "region": "Sub-Saharan Africa",
+   "url": "countries/BFA.json"
+  },
+  {
+   "iso3": "BGD",
+   "name": "Bangladesh",
+   "region": "South Asia",
+   "url": "countries/BGD.json"
+  },
+  {
+   "iso3": "BGR",
+   "name": "Bulgaria",
+   "region": "Europe & Central Asia",
+   "url": "countries/BGR.json"
+  },
+  {
+   "iso3": "BHR",
+   "name": "Bahrain",
+   "region": "Middle East, North Africa, Afghanistan & Pakistan",
+   "url": "countries/BHR.json"
+  },
+  {
+   "iso3": "BHS",
+   "name": "Bahamas",
+   "region": "Latin America & Caribbean",
+   "url": "countries/BHS.json"
+  },
+  {
+   "iso3": "BIH",
+   "name": "Bosnia and Herzegovina",
+   "region": "Europe & Central Asia",
+   "url": "countries/BIH.json"
+  },
+  {
+   "iso3": "BLR",
+   "name": "Belarus",
+   "region": "Europe & Central Asia",
+   "url": "countries/BLR.json"
+  },
+  {
+   "iso3": "BLZ",
+   "name": "Belize",
+   "region": "Latin America & Caribbean",
+   "url": "countries/BLZ.json"
+  },
+  {
+   "iso3": "BMU",
+   "name": "Bermuda",
+   "region": "North America",
+   "url": "countries/BMU.json"
+  },
+  {
+   "iso3": "BOL",
+   "name": "Bolivia",
+   "region": "Latin America & Caribbean",
+   "url": "countries/BOL.json"
+  },
+  {
+   "iso3": "BRA",
+   "name": "Brazil",
+   "region": "Latin America & Caribbean",
+   "url": "countries/BRA.json"
+  },
+  {
+   "iso3": "BRB",
+   "name": "Barbados",
+   "region": "Latin America & Caribbean",
+   "url": "countries/BRB.json"
+  },
+  {
+   "iso3": "BRN",
+   "name": "Brunei Darussalam",
+   "region": "East Asia & Pacific",
+   "url": "countries/BRN.json"
+  },
+  {
+   "iso3": "BTN",
+   "name": "Bhutan",
+   "region": "South Asia",
+   "url": "countries/BTN.json"
+  },
+  {
+   "iso3": "BWA",
+   "name": "Botswana",
+   "region": "Sub-Saharan Africa",
+   "url": "countries/BWA.json"
+  },
+  {
+   "iso3": "CAF",
+   "name": "Central African Republic",
+   "region": "Sub-Saharan Africa",
+   "url": "countries/CAF.json"
+  },
+  {
+   "iso3": "CAN",
+   "name": "Canada",
+   "region": "North America",
+   "url": "countries/CAN.json"
+  },
+  {
+   "iso3": "CHE",
+   "name": "Switzerland",
+   "region": "Europe & Central Asia",
+   "url": "countries/CHE.json"
+  },
+  {
+   "iso3": "CHI",
+   "name": "Channel Islands",
+   "region": "Europe & Central Asia",
+   "url": "countries/CHI.json"
+  },
+  {
+   "iso3": "CHL",
+   "name": "Chile",
+   "region": "Latin America & Caribbean",
+   "url": "countries/CHL.json"
+  },
+  {
+   "iso3": "CIV",
+   "name": "Côte d'Ivoire",
+   "region": "Sub-Saharan Africa",
+   "url": "countries/CIV.json"
+  },
+  {
+   "iso3": "CMR",
+   "name": "Cameroon",
+   "region": "Sub-Saharan Africa",
+   "url": "countries/CMR.json"
+  },
+  {
+   "iso3": "COD",
+   "name": "Congo, The Democratic Republic of the",
+   "region": "Sub-Saharan Africa",
+   "url": "countries/COD.json"
+  },
+  {
+   "iso3": "COG",
+   "name": "Congo",
+   "region": "Sub-Saharan Africa",
+   "url": "countries/COG.json"
+  },
+  {
+   "iso3": "COL",
+   "name": "Colombia",
+   "region": "Latin America & Caribbean",
+   "url": "countries/COL.json"
+  },
+  {
+   "iso3": "COM",
+   "name": "Comoros",
+   "region": "Sub-Saharan Africa",
+   "url": "countries/COM.json"
+  },
+  {
+   "iso3": "CPV",
+   "name": "Cabo Verde",
+   "region": "Sub-Saharan Africa",
+   "url": "countries/CPV.json"
+  },
+  {
+   "iso3": "CRI",
+   "name": "Costa Rica",
+   "region": "Latin America & Caribbean",
+   "url": "countries/CRI.json"
+  },
+  {
+   "iso3": "CUB",
+   "name": "Cuba",
+   "region": "Latin America & Caribbean",
+   "url": "countries/CUB.json"
+  },
+  {
+   "iso3": "CUW",
+   "name": "Curaçao",
+   "region": "Latin America & Caribbean",
+   "url": "countries/CUW.json"
+  },
+  {
+   "iso3": "CYM",
+   "name": "Cayman Islands",
+   "region": "Latin America & Caribbean",
+   "url": "countries/CYM.json"
+  },
+  {
+   "iso3": "CYP",
+   "name": "Cyprus",
+   "region": "Europe & Central Asia",
+   "url": "countries/CYP.json"
+  },
+  {
+   "iso3": "CZE",
+   "name": "Czechia",
+   "region": "Europe & Central Asia",
+   "url": "countries/CZE.json"
+  },
+  {
+   "iso3": "DEU",
+   "name": "Germany",
+   "region": "Europe & Central Asia",
+   "url": "countries/DEU.json"
+  },
+  {
+   "iso3": "DJI",
+   "name": "Djibouti",
+   "region": "Middle East, North Africa, Afghanistan & Pakistan",
+   "url": "countries/DJI.json"
+  },
+  {
+   "iso3": "DMA",
+   "name": "Dominica",
+   "region": "Latin America & Caribbean",
+   "url": "countries/DMA.json"
+  },
+  {
+   "iso3": "DNK",
+   "name": "Denmark",
+   "region": "Europe & Central Asia",
+   "url": "countries/DNK.json"
+  },
+  {
+   "iso3": "DOM",
+   "name": "Dominican Republic",
+   "region": "Latin America & Caribbean",
+   "url": "countries/DOM.json"
+  },
+  {
+   "iso3": "DZA",
+   "name": "Algeria",
+   "region": "Middle East, North Africa, Afghanistan & Pakistan",
+   "url": "countries/DZA.json"
+  },
+  {
+   "iso3": "ECU",
+   "name": "Ecuador",
+   "region": "Latin America & Caribbean",
+   "url": "countries/ECU.json"
+  },
+  {
+   "iso3": "EGY",
+   "name": "Egypt",
+   "region": "Middle East, North Africa, Afghanistan & Pakistan",
+   "url": "countries/EGY.json"
+  },
+  {
+   "iso3": "ERI",
+   "name": "Eritrea",
+   "region": "Sub-Saharan Africa",
+   "url": "countries/ERI.json"
+  },
+  {
+   "iso3": "ESP",
+   "name": "Spain",
+   "region": "Europe & Central Asia",
+   "url": "countries/ESP.json"
+  },
+  {
+   "iso3": "EST",
+   "name": "Estonia",
+   "region": "Europe & Central Asia",
+   "url": "countries/EST.json"
+  },
+  {
+   "iso3": "ETH",
+   "name": "Ethiopia",
+   "region": "Sub-Saharan Africa",
+   "url": "countries/ETH.json"
+  },
+  {
+   "iso3": "FIN",
+   "name": "Finland",
+   "region": "Europe & Central Asia",
+   "url": "countries/FIN.json"
+  },
+  {
+   "iso3": "FJI",
+   "name": "Fiji",
+   "region": "East Asia & Pacific",
+   "url": "countries/FJI.json"
+  },
+  {
+   "iso3": "FRA",
+   "name": "France",
+   "region": "Europe & Central Asia",
+   "url": "countries/FRA.json"
+  },
+  {
+   "iso3": "FRO",
+   "name": "Faroe Islands",
+   "region": "Europe & Central Asia",
+   "url": "countries/FRO.json"
+  },
+  {
+   "iso3": "FSM",
+   "name": "Micronesia, Federated States of",
+   "region": "East Asia & Pacific",
+   "url": "countries/FSM.json"
+  },
+  {
+   "iso3": "GAB",
+   "name": "Gabon",
+   "region": "Sub-Saharan Africa",
+   "url": "countries/GAB.json"
+  },
+  {
+   "iso3": "GBR",
+   "name": "United Kingdom",
+   "region": "Europe & Central Asia",
+   "url": "countries/GBR.json"
+  },
+  {
+   "iso3": "GEO",
+   "name": "Georgia",
+   "region": "Europe & Central Asia",
+   "url": "countries/GEO.json"
+  },
+  {
+   "iso3": "GHA",
+   "name": "Ghana",
+   "region": "Sub-Saharan Africa",
+   "url": "countries/GHA.json"
+  },
+  {
+   "iso3": "GIB",
+   "name": "Gibraltar",
+   "region": "Europe & Central Asia",
+   "url": "countries/GIB.json"
+  },
+  {
+   "iso3": "GIN",
+   "name": "Guinea",
+   "region": "Sub-Saharan Africa",
+   "url": "countries/GIN.json"
+  },
+  {
+   "iso3": "GMB",
+   "name": "Gambia",
+   "region": "Sub-Saharan Africa",
+   "url": "countries/GMB.json"
+  },
+  {
+   "iso3": "GNB",
+   "name": "Guinea-Bissau",
+   "region": "Sub-Saharan Africa",
+   "url": "countries/GNB.json"
+  },
+  {
+   "iso3": "GNQ",
+   "name": "Equatorial Guinea",
+   "region": "Sub-Saharan Africa",
+   "url": "countries/GNQ.json"
+  },
+  {
+   "iso3": "GRC",
+   "name": "Greece",
+   "region": "Europe & Central Asia",
+   "url": "countries/GRC.json"
+  },
+  {
+   "iso3": "GRD",
+   "name": "Grenada",
+   "region": "Latin America & Caribbean",
+   "url": "countries/GRD.json"
+  },
+  {
+   "iso3": "GRL",
+   "name": "Greenland",
+   "region": "Europe & Central Asia",
+   "url": "countries/GRL.json"
+  },
+  {
+   "iso3": "GTM",
+   "name": "Guatemala",
+   "region": "Latin America & Caribbean",
+   "url": "countries/GTM.json"
+  },
+  {
+   "iso3": "GUM",
+   "name": "Guam",
+   "region": "East Asia & Pacific",
+   "url": "countries/GUM.json"
+  },
+  {
+   "iso3": "GUY",
+   "name": "Guyana",
+   "region": "Latin America & Caribbean",
+   "url": "countries/GUY.json"
+  },
+  {
+   "iso3": "HKG",
+   "name": "Hong Kong",
+   "region": "East Asia & Pacific",
+   "url": "countries/HKG.json"
+  },
+  {
+   "iso3": "HND",
+   "name": "Honduras",
+   "region": "Latin America & Caribbean",
+   "url": "countries/HND.json"
+  },
+  {
+   "iso3": "HRV",
+   "name": "Croatia",
+   "region": "Europe & Central Asia",
+   "url": "countries/HRV.json"
+  },
+  {
+   "iso3": "HTI",
+   "name": "Haiti",
+   "region": "Latin America & Caribbean",
+   "url": "countries/HTI.json"
+  },
+  {
+   "iso3": "HUN",
+   "name": "Hungary",
+   "region": "Europe & Central Asia",
+   "url": "countries/HUN.json"
+  },
+  {
+   "iso3": "IDN",
+   "name": "Indonesia",
+   "region": "East Asia & Pacific",
+   "url": "countries/IDN.json"
+  },
+  {
+   "iso3": "IMN",
+   "name": "Isle of Man",
+   "region": "Europe & Central Asia",
+   "url": "countries/IMN.json"
+  },
+  {
+   "iso3": "IND",
+   "name": "India",
+   "region": "South Asia",
+   "url": "countries/IND.json"
+  },
+  {
+   "iso3": "IRL",
+   "name": "Ireland",
+   "region": "Europe & Central Asia",
+   "url": "countries/IRL.json"
+  },
+  {
+   "iso3": "IRN",
+   "name": "Iran",
+   "region": "Middle East, North Africa, Afghanistan & Pakistan",
+   "url": "countries/IRN.json"
+  },
+  {
+   "iso3": "IRQ",
+   "name": "Iraq",
+   "region": "Middle East, North Africa, Afghanistan & Pakistan",
+   "url": "countries/IRQ.json"
+  },
+  {
+   "iso3": "ISL",
+   "name": "Iceland",
+   "region": "Europe & Central Asia",
+   "url": "countries/ISL.json"
+  },
+  {
+   "iso3": "ISR",
+   "name": "Israel",
+   "region": "Middle East, North Africa, Afghanistan & Pakistan",
+   "url": "countries/ISR.json"
+  },
+  {
+   "iso3": "ITA",
+   "name": "Italy",
+   "region": "Europe & Central Asia",
+   "url": "countries/ITA.json"
+  },
+  {
+   "iso3": "JAM",
+   "name": "Jamaica",
+   "region": "Latin America & Caribbean",
+   "url": "countries/JAM.json"
+  },
+  {
+   "iso3": "JOR",
+   "name": "Jordan",
+   "region": "Middle East, North Africa, Afghanistan & Pakistan",
+   "url": "countries/JOR.json"
+  },
+  {
+   "iso3": "JPN",
+   "name": "Japan",
+   "region": "East Asia & Pacific",
+   "url": "countries/JPN.json"
+  },
+  {
+   "iso3": "KAZ",
+   "name": "Kazakhstan",
+   "region": "Europe & Central Asia",
+   "url": "countries/KAZ.json"
+  },
+  {
+   "iso3": "KEN",
+   "name": "Kenya",
+   "region": "Sub-Saharan Africa",
+   "url": "countries/KEN.json"
+  },
+  {
+   "iso3": "KGZ",
+   "name": "Kyrgyzstan",
+   "region": "Europe & Central Asia",
+   "url": "countries/KGZ.json"
+  },
+  {
+   "iso3": "KHM",
+   "name": "Cambodia",
+   "region": "East Asia & Pacific",
+   "url": "countries/KHM.json"
+  },
+  {
+   "iso3": "KIR",
+   "name": "Kiribati",
+   "region": "East Asia & Pacific",
+   "url": "countries/KIR.json"
+  },
+  {
+   "iso3": "KNA",
+   "name": "Saint Kitts and Nevis",
+   "region": "Latin America & Caribbean",
+   "url": "countries/KNA.json"
+  },
+  {
+   "iso3": "KOR",
+   "name": "South Korea",
+   "region": "East Asia & Pacific",
+   "url": "countries/KOR.json"
+  },
+  {
+   "iso3": "KWT",
+   "name": "Kuwait",
+   "region": "Middle East, North Africa, Afghanistan & Pakistan",
+   "url": "countries/KWT.json"
+  },
+  {
+   "iso3": "LAO",
+   "name": "Laos",
+   "region": "East Asia & Pacific",
+   "url": "countries/LAO.json"
+  },
+  {
+   "iso3": "LBN",
+   "name": "Lebanon",
+   "region": "Middle East, North Africa, Afghanistan & Pakistan",
+   "url": "countries/LBN.json"
+  },
+  {
+   "iso3": "LBY",
+   "name": "Libya",
+   "region": "Middle East, North Africa, Afghanistan & Pakistan",
+   "url": "countries/LBY.json"
+  },
+  {
+   "iso3": "LCA",
+   "name": "Saint Lucia",
+   "region": "Latin America & Caribbean",
+   "url": "countries/LCA.json"
+  },
+  {
+   "iso3": "LIE",
+   "name": "Liechtenstein",
+   "region": "Europe & Central Asia",
+   "url": "countries/LIE.json"
+  },
+  {
+   "iso3": "LKA",
+   "name": "Sri Lanka",
+   "region": "South Asia",
+   "url": "countries/LKA.json"
+  },
+  {
+   "iso3": "LSO",
+   "name": "Lesotho",
+   "region": "Sub-Saharan Africa",
+   "url": "countries/LSO.json"
+  },
+  {
+   "iso3": "LTU",
+   "name": "Lithuania",
+   "region": "Europe & Central Asia",
+   "url": "countries/LTU.json"
+  },
+  {
+   "iso3": "LUX",
+   "name": "Luxembourg",
+   "region": "Europe & Central Asia",
+   "url": "countries/LUX.json"
+  },
+  {
+   "iso3": "LVA",
+   "name": "Latvia",
+   "region": "Europe & Central Asia",
+   "url": "countries/LVA.json"
+  },
+  {
+   "iso3": "MAC",
+   "name": "Macao",
+   "region": "East Asia & Pacific",
+   "url": "countries/MAC.json"
+  },
+  {
+   "iso3": "MAF",
+   "name": "Saint Martin (French part)",
+   "region": "Latin America & Caribbean",
+   "url": "countries/MAF.json"
+  },
+  {
+   "iso3": "MAR",
+   "name": "Morocco",
+   "region": "Middle East, North Africa, Afghanistan & Pakistan",
+   "url": "countries/MAR.json"
+  },
+  {
+   "iso3": "MCO",
+   "name": "Monaco",
+   "region": "Europe & Central Asia",
+   "url": "countries/MCO.json"
+  },
+  {
+   "iso3": "MDA",
+   "name": "Moldova",
+   "region": "Europe & Central Asia",
+   "url": "countries/MDA.json"
+  },
+  {
+   "iso3": "MDG",
+   "name": "Madagascar",
+   "region": "Sub-Saharan Africa",
+   "url": "countries/MDG.json"
+  },
+  {
+   "iso3": "MDV",
+   "name": "Maldives",
+   "region": "South Asia",
+   "url": "countries/MDV.json"
+  },
+  {
+   "iso3": "MEX",
+   "name": "Mexico",
+   "region": "Latin America & Caribbean",
+   "url": "countries/MEX.json"
+  },
+  {
+   "iso3": "MKD",
+   "name": "North Macedonia",
+   "region": "Europe & Central Asia",
+   "url": "countries/MKD.json"
+  },
+  {
+   "iso3": "MLI",
+   "name": "Mali",
+   "region": "Sub-Saharan Africa",
+   "url": "countries/MLI.json"
+  },
+  {
+   "iso3": "MLT",
+   "name": "Malta",
+   "region": "Middle East, North Africa, Afghanistan & Pakistan",
+   "url": "countries/MLT.json"
+  },
+  {
+   "iso3": "MMR",
+   "name": "Myanmar",
+   "region": "East Asia & Pacific",
+   "url": "countries/MMR.json"
+  },
+  {
+   "iso3": "MNE",
+   "name": "Montenegro",
+   "region": "Europe & Central Asia",
+   "url": "countries/MNE.json"
+  },
+  {
+   "iso3": "MNG",
+   "name": "Mongolia",
+   "region": "East Asia & Pacific",
+   "url": "countries/MNG.json"
+  },
+  {
+   "iso3": "MNP",
+   "name": "Northern Mariana Islands",
+   "region": "East Asia & Pacific",
+   "url": "countries/MNP.json"
+  },
+  {
+   "iso3": "MOZ",
+   "name": "Mozambique",
+   "region": "Sub-Saharan Africa",
+   "url": "countries/MOZ.json"
+  },
+  {
+   "iso3": "MRT",
+   "name": "Mauritania",
+   "region": "Sub-Saharan Africa",
+   "url": "countries/MRT.json"
+  },
+  {
+   "iso3": "MUS",
+   "name": "Mauritius",
+   "region": "Sub-Saharan Africa",
+   "url": "countries/MUS.json"
+  },
+  {
+   "iso3": "MWI",
+   "name": "Malawi",
+   "region": "Sub-Saharan Africa",
+   "url": "countries/MWI.json"
+  },
+  {
+   "iso3": "MYS",
+   "name": "Malaysia",
+   "region": "East Asia & Pacific",
+   "url": "countries/MYS.json"
+  },
+  {
+   "iso3": "NAM",
+   "name": "Namibia",
+   "region": "Sub-Saharan Africa",
+   "url": "countries/NAM.json"
+  },
+  {
+   "iso3": "NCL",
+   "name": "New Caledonia",
+   "region": "East Asia & Pacific",
+   "url": "countries/NCL.json"
+  },
+  {
+   "iso3": "NER",
+   "name": "Niger",
+   "region": "Sub-Saharan Africa",
+   "url": "countries/NER.json"
+  },
+  {
+   "iso3": "NGA",
+   "name": "Nigeria",
+   "region": "Sub-Saharan Africa",
+   "url": "countries/NGA.json"
+  },
+  {
+   "iso3": "NIC",
+   "name": "Nicaragua",
+   "region": "Latin America & Caribbean",
+   "url": "countries/NIC.json"
+  },
+  {
+   "iso3": "NLD",
+   "name": "Netherlands",
+   "region": "Europe & Central Asia",
+   "url": "countries/NLD.json"
+  },
+  {
+   "iso3": "NOR",
+   "name": "Norway",
+   "region": "Europe & Central Asia",
+   "url": "countries/NOR.json"
+  },
+  {
+   "iso3": "NPL",
+   "name": "Nepal",
+   "region": "South Asia",
+   "url": "countries/NPL.json"
+  },
+  {
+   "iso3": "NRU",
+   "name": "Nauru",
+   "region": "East Asia & Pacific",
+   "url": "countries/NRU.json"
+  },
+  {
+   "iso3": "NZL",
+   "name": "New Zealand",
+   "region": "East Asia & Pacific",
+   "url": "countries/NZL.json"
+  },
+  {
+   "iso3": "OMN",
+   "name": "Oman",
+   "region": "Middle East, North Africa, Afghanistan & Pakistan",
+   "url": "countries/OMN.json"
+  },
+  {
+   "iso3": "PAK",
+   "name": "Pakistan",
+   "region": "Middle East, North Africa, Afghanistan & Pakistan",
+   "url": "countries/PAK.json"
+  },
+  {
+   "iso3": "PER",
+   "name": "Peru",
+   "region": "Latin America & Caribbean",
+   "url": "countries/PER.json"
+  },
+  {
+   "iso3": "PHL",
+   "name": "Philippines",
+   "region": "East Asia & Pacific",
+   "url": "countries/PHL.json"
+  },
+  {
+   "iso3": "PLW",
+   "name": "Palau",
+   "region": "East Asia & Pacific",
+   "url": "countries/PLW.json"
+  },
+  {
+   "iso3": "PNG",
+   "name": "Papua New Guinea",
+   "region": "East Asia & Pacific",
+   "url": "countries/PNG.json"
+  },
+  {
+   "iso3": "POL",
+   "name": "Poland",
+   "region": "Europe & Central Asia",
+   "url": "countries/POL.json"
+  },
+  {
+   "iso3": "PRI",
+   "name": "Puerto Rico",
+   "region": "Latin America & Caribbean",
+   "url": "countries/PRI.json"
+  },
+  {
+   "iso3": "PRK",
+   "name": "North Korea",
+   "region": "East Asia & Pacific",
+   "url": "countries/PRK.json"
+  },
+  {
+   "iso3": "PRT",
+   "name": "Portugal",
+   "region": "Europe & Central Asia",
+   "url": "countries/PRT.json"
+  },
+  {
+   "iso3": "PRY",
+   "name": "Paraguay",
+   "region": "Latin America & Caribbean",
+   "url": "countries/PRY.json"
+  },
+  {
+   "iso3": "PSE",
+   "name": "Palestine, State of",
+   "region": "Middle East, North Africa, Afghanistan & Pakistan",
+   "url": "countries/PSE.json"
+  },
+  {
+   "iso3": "PYF",
+   "name": "French Polynesia",
+   "region": "East Asia & Pacific",
+   "url": "countries/PYF.json"
+  },
+  {
+   "iso3": "QAT",
+   "name": "Qatar",
+   "region": "Middle East, North Africa, Afghanistan & Pakistan",
+   "url": "countries/QAT.json"
+  },
+  {
+   "iso3": "ROU",
+   "name": "Romania",
+   "region": "Europe & Central Asia",
+   "url": "countries/ROU.json"
+  },
+  {
+   "iso3": "RUS",
+   "name": "Russian Federation",
+   "region": "Europe & Central Asia",
+   "url": "countries/RUS.json"
+  },
+  {
+   "iso3": "RWA",
+   "name": "Rwanda",
+   "region": "Sub-Saharan Africa",
+   "url": "countries/RWA.json"
+  },
+  {
+   "iso3": "SAU",
+   "name": "Saudi Arabia",
+   "region": "Middle East, North Africa, Afghanistan & Pakistan",
+   "url": "countries/SAU.json"
+  },
+  {
+   "iso3": "SDN",
+   "name": "Sudan",
+   "region": "Sub-Saharan Africa",
+   "url": "countries/SDN.json"
+  },
+  {
+   "iso3": "SEN",
+   "name": "Senegal",
+   "region": "Sub-Saharan Africa",
+   "url": "countries/SEN.json"
+  },
+  {
+   "iso3": "SGP",
+   "name": "Singapore",
+   "region": "East Asia & Pacific",
+   "url": "countries/SGP.json"
+  },
+  {
+   "iso3": "SLB",
+   "name": "Solomon Islands",
+   "region": "East Asia & Pacific",
+   "url": "countries/SLB.json"
+  },
+  {
+   "iso3": "SLE",
+   "name": "Sierra Leone",
+   "region": "Sub-Saharan Africa",
+   "url": "countries/SLE.json"
+  },
+  {
+   "iso3": "SLV",
+   "name": "El Salvador",
+   "region": "Latin America & Caribbean",
+   "url": "countries/SLV.json"
+  },
+  {
+   "iso3": "SMR",
+   "name": "San Marino",
+   "region": "Europe & Central Asia",
+   "url": "countries/SMR.json"
+  },
+  {
+   "iso3": "SOM",
+   "name": "Somalia",
+   "region": "Sub-Saharan Africa",
+   "url": "countries/SOM.json"
+  },
+  {
+   "iso3": "SRB",
+   "name": "Serbia",
+   "region": "Europe & Central Asia",
+   "url": "countries/SRB.json"
+  },
+  {
+   "iso3": "SSD",
+   "name": "South Sudan",
+   "region": "Sub-Saharan Africa",
+   "url": "countries/SSD.json"
+  },
+  {
+   "iso3": "STP",
+   "name": "Sao Tome and Principe",
+   "region": "Sub-Saharan Africa",
+   "url": "countries/STP.json"
+  },
+  {
+   "iso3": "SUR",
+   "name": "Suriname",
+   "region": "Latin America & Caribbean",
+   "url": "countries/SUR.json"
+  },
+  {
+   "iso3": "SVK",
+   "name": "Slovakia",
+   "region": "Europe & Central Asia",
+   "url": "countries/SVK.json"
+  },
+  {
+   "iso3": "SVN",
+   "name": "Slovenia",
+   "region": "Europe & Central Asia",
+   "url": "countries/SVN.json"
+  },
+  {
+   "iso3": "SWE",
+   "name": "Sweden",
+   "region": "Europe & Central Asia",
+   "url": "countries/SWE.json"
+  },
+  {
+   "iso3": "SWZ",
+   "name": "Eswatini",
+   "region": "Sub-Saharan Africa",
+   "url": "countries/SWZ.json"
+  },
+  {
+   "iso3": "SXM",
+   "name": "Sint Maarten (Dutch part)",
+   "region": "Latin America & Caribbean",
+   "url": "countries/SXM.json"
+  },
+  {
+   "iso3": "SYC",
+   "name": "Seychelles",
+   "region": "Sub-Saharan Africa",
+   "url": "countries/SYC.json"
+  },
+  {
+   "iso3": "SYR",
+   "name": "Syria",
+   "region": "Middle East, North Africa, Afghanistan & Pakistan",
+   "url": "countries/SYR.json"
+  },
+  {
+   "iso3": "TCA",
+   "name": "Turks and Caicos Islands",
+   "region": "Latin America & Caribbean",
+   "url": "countries/TCA.json"
+  },
+  {
+   "iso3": "TCD",
+   "name": "Chad",
+   "region": "Sub-Saharan Africa",
+   "url": "countries/TCD.json"
+  },
+  {
+   "iso3": "TGO",
+   "name": "Togo",
+   "region": "Sub-Saharan Africa",
+   "url": "countries/TGO.json"
+  },
+  {
+   "iso3": "THA",
+   "name": "Thailand",
+   "region": "East Asia & Pacific",
+   "url": "countries/THA.json"
+  },
+  {
+   "iso3": "TJK",
+   "name": "Tajikistan",
+   "region": "Europe & Central Asia",
+   "url": "countries/TJK.json"
+  },
+  {
+   "iso3": "TKM",
+   "name": "Turkmenistan",
+   "region": "Europe & Central Asia",
+   "url": "countries/TKM.json"
+  },
+  {
+   "iso3": "TLS",
+   "name": "Timor-Leste",
+   "region": "East Asia & Pacific",
+   "url": "countries/TLS.json"
+  },
+  {
+   "iso3": "TON",
+   "name": "Tonga",
+   "region": "East Asia & Pacific",
+   "url": "countries/TON.json"
+  },
+  {
+   "iso3": "TTO",
+   "name": "Trinidad and Tobago",
+   "region": "Latin America & Caribbean",
+   "url": "countries/TTO.json"
+  },
+  {
+   "iso3": "TUN",
+   "name": "Tunisia",
+   "region": "Middle East, North Africa, Afghanistan & Pakistan",
+   "url": "countries/TUN.json"
+  },
+  {
+   "iso3": "TUR",
+   "name": "Türkiye",
+   "region": "Europe & Central Asia",
+   "url": "countries/TUR.json"
+  },
+  {
+   "iso3": "TUV",
+   "name": "Tuvalu",
+   "region": "East Asia & Pacific",
+   "url": "countries/TUV.json"
+  },
+  {
+   "iso3": "TZA",
+   "name": "Tanzania",
+   "region": "Sub-Saharan Africa",
+   "url": "countries/TZA.json"
+  },
+  {
+   "iso3": "UGA",
+   "name": "Uganda",
+   "region": "Sub-Saharan Africa",
+   "url": "countries/UGA.json"
+  },
+  {
+   "iso3": "UKR",
+   "name": "Ukraine",
+   "region": "Europe & Central Asia",
+   "url": "countries/UKR.json"
+  },
+  {
+   "iso3": "URY",
+   "name": "Uruguay",
+   "region": "Latin America & Caribbean",
+   "url": "countries/URY.json"
+  },
+  {
+   "iso3": "USA",
+   "name": "United States",
+   "region": "North America",
+   "url": "countries/USA.json"
+  },
+  {
+   "iso3": "UZB",
+   "name": "Uzbekistan",
+   "region": "Europe & Central Asia",
+   "url": "countries/UZB.json"
+  },
+  {
+   "iso3": "VCT",
+   "name": "Saint Vincent and the Grenadines",
+   "region": "Latin America & Caribbean",
+   "url": "countries/VCT.json"
+  },
+  {
+   "iso3": "VEN",
+   "name": "Venezuela",
+   "region": "Latin America & Caribbean",
+   "url": "countries/VEN.json"
+  },
+  {
+   "iso3": "VGB",
+   "name": "Virgin Islands, British",
+   "region": "Latin America & Caribbean",
+   "url": "countries/VGB.json"
+  },
+  {
+   "iso3": "VIR",
+   "name": "Virgin Islands, U.S.",
+   "region": "Latin America & Caribbean",
+   "url": "countries/VIR.json"
+  },
+  {
+   "iso3": "VNM",
+   "name": "Vietnam",
+   "region": "East Asia & Pacific",
+   "url": "countries/VNM.json"
+  },
+  {
+   "iso3": "VUT",
+   "name": "Vanuatu",
+   "region": "East Asia & Pacific",
+   "url": "countries/VUT.json"
+  },
+  {
+   "iso3": "WSM",
+   "name": "Samoa",
+   "region": "East Asia & Pacific",
+   "url": "countries/WSM.json"
+  },
+  {
+   "iso3": "XKX",
+   "name": "Kosovo",
+   "region": "Europe & Central Asia",
+   "url": "countries/XKX.json"
+  },
+  {
+   "iso3": "YEM",
+   "name": "Yemen",
+   "region": "Middle East, North Africa, Afghanistan & Pakistan",
+   "url": "countries/YEM.json"
+  },
+  {
+   "iso3": "ZAF",
+   "name": "South Africa",
+   "region": "Sub-Saharan Africa",
+   "url": "countries/ZAF.json"
+  },
+  {
+   "iso3": "ZMB",
+   "name": "Zambia",
+   "region": "Sub-Saharan Africa",
+   "url": "countries/ZMB.json"
+  },
+  {
+   "iso3": "ZWE",
+   "name": "Zimbabwe",
+   "region": "Sub-Saharan Africa",
+   "url": "countries/ZWE.json"
+  }
+ ]
+}

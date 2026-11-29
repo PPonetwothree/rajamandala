@@ -14,6 +14,7 @@ import json
 from datetime import date
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 import pycountry
 
@@ -74,13 +75,24 @@ def network(edges: pd.DataFrame, idx: pd.DataFrame) -> dict:
     both = pd.concat([dip, dip.rename(columns={"source": "target", "target": "source"})])
     top = (both.sort_values("weight", ascending=False)
            .groupby(["year", "source"]).head(NETWORK_NEIGHBOURS))
+    import networkx as nx
+
     out = {}
     for year, g in top.groupby("year"):
         pairs = {}
         for a, b, w in zip(g["source"], g["target"], g["weight"]):
             key = tuple(sorted((a, b)))
             pairs[key] = max(pairs.get(key, 0), w)
-        out[int(year)] = [[a, b, round(w, 3)] for (a, b), w in sorted(pairs.items())]
+        links = [[a, b, round(w, 3)] for (a, b), w in sorted(pairs.items())]
+        # layout computed here (fixed seed), so the browser only draws it
+        G = nx.Graph()
+        G.add_weighted_edges_from(links)
+        pos = nx.spring_layout(G, weight="weight", seed=1, iterations=200)
+        xs, ys = [p[0] for p in pos.values()], [p[1] for p in pos.values()]
+        nx_, ny_ = (min(xs), max(xs)), (min(ys), max(ys))
+        scaled = {n: [round((p[0] - nx_[0]) / (nx_[1] - nx_[0]), 4), round((p[1] - ny_[0]) / (ny_[1] - ny_[0]), 4)]
+                  for n, p in sorted(pos.items())}
+        out[int(year)] = {"links": links, "pos": scaled}
     return out
 
 
@@ -140,6 +152,95 @@ def findings(idx: pd.DataFrame, panel: pd.DataFrame) -> dict:
     }
 
 
+FLOW_LAYERS = {
+    # layer: {power: column (USD or TIV)}
+    "trade": {"CHN": ("china_exports_to", "china_imports_from"), "USA": ("us_exports_to", "us_imports_from")},
+    "investment": {"CHN": ("fdi_from_china_usd",), "USA": ("fdi_from_us_usd",)},
+    "loans": {"CHN": ("loans_usd",)},
+    "arms": {"CHN": ("tiv_from_china",), "USA": ("tiv_from_us",)},
+}
+FLOW_TOP = 40
+
+
+def flows(panel: pd.DataFrame) -> dict:
+    """Top destinations per power, layer and year: {layer: {power: {year: [[iso3, value], ...]}}}."""
+    out: dict = {}
+    for layer, powers in FLOW_LAYERS.items():
+        for power, cols in powers.items():
+            v = panel[list(cols)].sum(axis=1, min_count=1)
+            d = panel.assign(v=v).dropna(subset=["v"])
+            d = d[d["v"] > 0]
+            for year, g in d.groupby("year"):
+                top = g.nlargest(FLOW_TOP, "v")
+                out.setdefault(layer, {}).setdefault(power, {})[int(year)] = [
+                    [i, round(float(x), 1)] for i, x in zip(top["iso3"], top["v"])]
+    return out
+
+
+def bloc_flows(snapshots=(2000, 2008, 2016, 2024)) -> dict:
+    """Bloc tracker: each country's bloc (China's, the US's, neither) at snapshots, and moves between them."""
+    vb = pd.read_csv(ROOT / "analysis" / "results" / "voting_blocs.csv")
+    vb["bloc"] = np.where(vb["with_china"] >= 0.5, "china", np.where(vb["with_us"] >= 0.5, "us", "neither"))
+    wide = vb[vb["year"].isin(snapshots)].pivot_table(index="iso3", columns="year", values="bloc", aggfunc="first")
+    links = []
+    for a, b in zip(snapshots, snapshots[1:]):
+        both = wide[[a, b]].dropna()
+        for (fa, fb), g in both.groupby([a, b]):
+            links.append({"from_year": a, "to_year": b, "from": fa, "to": fb, "countries": sorted(g.index)})
+    counts = {int(y): wide[y].value_counts().to_dict() for y in snapshots}
+    return {"snapshots": list(snapshots), "counts": counts, "links": links}
+
+
+def api(idx: pd.DataFrame, panel: pd.DataFrame, cdict: dict, find: dict) -> int:
+    """Static JSON API: web/api/v1/countries.json and web/api/v1/countries/<ISO3>.json."""
+    from rajamandala.dimensions import all_indicators
+
+    base = ROOT / "web" / "api" / "v1"
+    (base / "countries").mkdir(parents=True, exist_ok=True)
+    inds = [c for c in dict.fromkeys(all_indicators(DIMENSIONS) + all_indicators(US_DIMENSIONS)) if c in panel]
+    scores = idx.set_index(["iso3", "year"])
+    raw = panel.set_index(["iso3", "year"])[inds]
+    listing = []
+    for iso3, c in cdict.items():
+        years = {}
+        for y in range(2000, 2025):
+            row = {}
+            if (iso3, y) in scores.index:
+                s = scores.loc[(iso3, y)]
+                row["scores"] = {f: r(s[f], 2) for f in FIELDS}
+            if (iso3, y) in raw.index:
+                row["indicators"] = {k: r(v, 4) for k, v in raw.loc[(iso3, y)].items() if pd.notna(v)}
+            if row:
+                years[y] = row
+        doc = {
+            "iso3": iso3, "name": c["name"], "region": c["region"],
+            "rank_interval_2021": find["rank_intervals_2021"].get(iso3),
+            "forecast_2027": dict(zip(["now_2024", "forecast", "low", "high"], find["forecast"]["forecast"].get(iso3, []))) or None,
+            "voting_bloc_share": {y: v for y, b in find["blocs"].items() if (v := b.get(iso3))},
+            "years": years,
+        }
+        (base / "countries" / f"{iso3}.json").write_text(json.dumps(doc, separators=(",", ":"), ensure_ascii=False))
+        listing.append({"iso3": iso3, "name": c["name"], "region": c["region"], "url": f"countries/{iso3}.json"})
+    (base / "countries.json").write_text(json.dumps({
+        "version": "v1", "generated": date.today().isoformat(), "license": "not yet chosen for the scores (set at release); every source keeps its own terms",
+        "fields": {"scores": FIELDS, "indicators": inds}, "countries": listing}, ensure_ascii=False, indent=1))
+    return len(listing)
+
+
+def downloads(idx: pd.DataFrame, panel: pd.DataFrame, cdict: dict) -> None:
+    from rajamandala.dimensions import all_indicators
+
+    out = ROOT / "web" / "downloads"
+    out.mkdir(parents=True, exist_ok=True)
+    names = pd.DataFrame([{"iso3": k, "name": v["name"], "region": v["region"]} for k, v in cdict.items()])
+    sc = names.merge(idx, on="iso3").sort_values(["year", "score"], ascending=[True, False])
+    sc = sc[["iso3", "name", "region", "year", *FIELDS]]  # score first, then dimensions, then the comparison
+    sc.round(3).to_csv(out / "rajamandala_scores_2000_2024.csv", index=False)
+    inds = [c for c in dict.fromkeys(all_indicators(DIMENSIONS) + all_indicators(US_DIMENSIONS)) if c in panel]
+    ind = names.merge(panel[["iso3", "year", *inds]], on="iso3").sort_values(["iso3", "year"])
+    ind.round(5).to_csv(out / "rajamandala_indicators_2000_2024.csv", index=False)
+
+
 def meta() -> dict:
     def spec_meta(spec):
         return {dim: [{"name": i.name, "description": i.description} for i in inds] for dim, inds in spec.items()}
@@ -156,13 +257,22 @@ def meta() -> dict:
 
 def main() -> None:
     idx = pd.read_parquet(PROCESSED / "index.parquet")
-    panel = pd.read_parquet(PROCESSED / "panel.parquet", columns=["iso3", "year", "region"])
+    full = pd.read_parquet(PROCESSED / "panel.parquet")
+    full = full[~full["open_registry"]]
+    panel = full[["iso3", "year", "region"]]
     edges = pd.read_parquet(PROCESSED / "edges.parquet")
-    write("countries", countries(idx))
+    cdict = countries(idx)
+    write("countries", cdict)
     write("index", index_table(idx))
     write("network", network(edges, idx))
-    write("findings", findings(idx, panel))
+    find = findings(idx, panel)
+    find["bloc_flows"] = bloc_flows()
+    write("findings", find)
+    write("flows", flows(full))
     write("meta", meta())
+    n = api(idx, full, cdict, find)
+    downloads(idx, full, cdict)
+    print(f"web/api/v1: {n} country files; web/downloads: 2 CSVs")
 
 
 if __name__ == "__main__":

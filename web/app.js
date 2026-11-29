@@ -11,8 +11,10 @@
 
   // ---------- data ----------
   const get = (f) => fetch(f).then((r) => { if (!r.ok) throw new Error(f + " " + r.status); return r.json(); });
-  const [countries, index, network, findings, meta, world] = await Promise.all([
-    get("data/countries.json"), get("data/index.json"), get("data/network.json"),
+  // Network and flow data sit further down the page: fetched after the first render (see below)
+  let network = null, flows = null;
+  const [countries, index, findings, meta, world] = await Promise.all([
+    get("data/countries.json"), get("data/index.json"),
     get("data/findings.json"), get("data/meta.json"), get("vendor/countries-110m.json"),
   ]);
   const F = Object.fromEntries(meta.fields.map((f, i) => [f, i]));
@@ -28,6 +30,18 @@
 
   // ---------- state, theme, helpers ----------
   const state = { year: DEFAULT_YEAR, metric: "score", country: "PAK", netYear: 2024 };
+  // Shareable links: #country=KEN&year=2015&metric=relative (values are validated before use)
+  (function readHash() {
+    const h = new URLSearchParams(location.hash.slice(1));
+    const y = +h.get("year"), c = (h.get("country") || "").toUpperCase(), m = h.get("metric");
+    if (y >= 2000 && y <= 2024) state.year = y;
+    if (index[c]) state.country = c;
+    if (m === "score" || m === "relative") state.metric = m;
+  })();
+  function writeHash() {
+    const h = new URLSearchParams({ country: state.country, year: state.year, metric: state.metric });
+    history.replaceState(null, "", "#" + h.toString());
+  }
   const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
   const isDark = () => css("color-scheme") === "dark";
   const fmt1 = d3.format(".1f");
@@ -188,7 +202,7 @@
   document.querySelectorAll("#map .seg button").forEach((b) => b.addEventListener("click", () => {
     state.metric = b.dataset.metric;
     document.querySelectorAll("#map .seg button").forEach((x) => x.setAttribute("aria-checked", String(x === b)));
-    renderMap();
+    renderMap(); writeHash();
   }));
 
   // ---------- ranking ----------
@@ -198,6 +212,11 @@
   rankYear.addEventListener("change", () => { state.year = +rankYear.value; syncYear(); });
   const search = document.getElementById("rank-search");
   search.addEventListener("input", renderRanking);
+  const regionSel = document.getElementById("rank-region");
+  Array.from(new Set(Object.values(countries).map((c) => c.region).filter(Boolean))).sort()
+    .forEach((r) => regionSel.appendChild(el("option", { value: r }, r)));
+  regionSel.addEventListener("change", renderRanking);
+  document.getElementById("rank-lean").addEventListener("change", renderRanking);
   let sortKey = "score", sortDir = -1;
   const rankCols = [
     ["rank", "#"], ["name", "Country"], ["score", "Index"], ["interval", "Likely rank"], ...DIMS.map((d) => [d, DIM_LABELS[d]]), ["relative", "China vs US"],
@@ -219,6 +238,9 @@
       return (typeof A === "string" ? A.localeCompare(B) : A - B) * (sortKey === "rank" ? -sortDir : sortDir);
     });
     if (q) rows = rows.filter((r) => r.name.toLowerCase().includes(q) || r.iso.toLowerCase() === q);
+    const reg = document.getElementById("rank-region").value, lean = document.getElementById("rank-lean").value;
+    if (reg) rows = rows.filter((r) => countries[r.iso] && countries[r.iso].region === reg);
+    if (lean) rows = rows.filter((r) => r.relative != null && (lean === "china" ? r.relative > 0 : r.relative < 0));
 
     const table = document.getElementById("rank-table");
     table.replaceChildren();
@@ -269,7 +291,7 @@
     .forEach((c) => profileSel.appendChild(el("option", { value: c }, name(c))));
   profileSel.value = state.country;
   profileSel.addEventListener("change", () => selectCountry(profileSel.value));
-  function selectCountry(iso) { state.country = iso; profileSel.value = iso; renderProfile(); }
+  function selectCountry(iso) { state.country = iso; profileSel.value = iso; renderProfile(); writeHash(); }
 
   function renderProfile() {
     const iso = state.country, y = state.year;
@@ -450,20 +472,13 @@
   function renderNetwork() {
     const y = state.netYear;
     document.getElementById("net-year-out").textContent = y;
-    const links = (network[y] || []).map(([a, b, w]) => ({ source: a, target: b, w }));
-    const ids = Array.from(new Set(links.flatMap((l) => [l.source, l.target]))).sort();
-    // deterministic start: a phyllotaxis spiral, so the layout is the same on every load
-    const nodes = ids.map((id, i) => ({ id, x: 8 * Math.sqrt(i + 0.5) * Math.cos(i * 2.39996), y: 8 * Math.sqrt(i + 0.5) * Math.sin(i * 2.39996) }));
-    const sim = d3.forceSimulation(nodes)
-      .force("link", d3.forceLink(links).id((d) => d.id).distance(22).strength(0.6))
-      .force("charge", d3.forceManyBody().strength(-26))
-      .force("x", d3.forceX(0).strength(0.05)).force("y", d3.forceY(0).strength(0.05))
-      .stop();
-    for (let i = 0; i < 400; i++) sim.tick();
-    const ext = [d3.extent(nodes, (d) => d.x), d3.extent(nodes, (d) => d.y)];
+    const N = network[y] || { links: [], pos: {} };
+    const nodes = Object.entries(N.pos).map(([id, [px, py]]) => ({ id, x: px, y: py }));
+    const byId = Object.fromEntries(nodes.map((n) => [n.id, n]));
+    const links = N.links.filter(([a, b]) => byId[a] && byId[b]).map(([a, b, w]) => ({ source: byId[a], target: byId[b], w }));
     const pad = 24, W = 960, H = Math.round(W * 0.6);
-    const sx = d3.scaleLinear().domain(ext[0]).range([pad, W - pad]);
-    const sy = d3.scaleLinear().domain(ext[1]).range([pad, H - pad]);
+    const sx = d3.scaleLinear().domain([0, 1]).range([pad, W - pad]);
+    const sy = d3.scaleLinear().domain([0, 1]).range([pad, H - pad]);
     const svg = d3.select("#net-svg").attr("viewBox", `0 0 ${W} ${H}`);
     svg.selectAll("*").remove();
     svg.append("g").attr("stroke", C.grid).attr("stroke-width", 1).selectAll("line").data(links).join("line")
@@ -643,20 +658,160 @@
       "Case studies (CPEC, Kenya's railway loan, Hambantota) register in the data; two flaws they exposed were fixed."));
   }
 
+  // ---------- flows globe ----------
+  const FLOW_UNITS = { trade: "usd", investment: "usd", loans: "usd", arms: "tiv" };
+  const FLOW_WORDS = { trade: "Trade (exports + imports)", investment: "FDI stock", loans: "Loan commitments", arms: "Arms deliveries" };
+  const ORIGIN = { CHN: [104.2, 35.9], USA: [-98.6, 39.8] };
+  const fmtUsd = (v) => (v >= 1e9 ? `$${d3.format(".1f")(v / 1e9)}B` : `$${d3.format(".0f")(v / 1e6)}M`);
+  const fmtFlow = (v, layer) => (FLOW_UNITS[layer] === "usd" ? fmtUsd(v) : `${d3.format(",.0f")(v)} TIV`);
+  const centroid = {};
+  for (const f of land) { const iso = featureIso(f); if (iso) centroid[iso] = d3.geoCentroid(f); }
+  const flowState = { power: "CHN", layer: "loans", year: 2021, rotate: [-60, -20] };
+  const globeSvg = d3.select("#globe-svg").attr("viewBox", "0 0 600 600");
+  const globeProj = d3.geoOrthographic().scale(285).translate([300, 300]).clipAngle(90).precision(0.5);
+  const globePath = d3.geoPath(globeProj);
+  globeSvg.call(d3.drag().on("drag", (event) => {
+    const k = 75 / globeProj.scale();
+    flowState.rotate = [flowState.rotate[0] + event.dx * k * 2, Math.max(-80, Math.min(80, flowState.rotate[1] - event.dy * k * 2))];
+    drawGlobe();
+  }));
+  function flowData() {
+    const byPower = (flows[flowState.layer] || {})[flowState.power] || {};
+    return (byPower[flowState.year] || []).filter(([iso]) => centroid[iso]);
+  }
+  function drawGlobe() {
+    hideTip(); // arcs are redrawn, so the one under the pointer cannot hide its own tooltip
+    globeProj.rotate(flowState.rotate);
+    globeSvg.selectAll("*").remove();
+    const color = flowState.power === "CHN" ? C.china : C.us;
+    globeSvg.append("path").datum({ type: "Sphere" }).attr("d", globePath).attr("fill", C.surface).attr("stroke", C.axis);
+    globeSvg.append("path").datum(d3.geoGraticule10()).attr("d", globePath).attr("fill", "none").attr("stroke", C.grid).attr("stroke-width", 0.5);
+    globeSvg.append("g").selectAll("path").data(land).join("path").attr("d", globePath)
+      .attr("fill", (f) => (featureIso(f) === flowState.power ? color : C.none)).attr("stroke", C.surface).attr("stroke-width", 0.4);
+    const data = flowData();
+    if (!data.length) return;
+    const w = d3.scaleSqrt().domain([0, d3.max(data, (d) => d[1])]).range([0.6, 7]);
+    const arcs = globeSvg.append("g").attr("fill", "none").attr("stroke-linecap", "round");
+    for (const [iso, v] of data.slice().reverse()) {
+      const line = { type: "LineString", coordinates: [ORIGIN[flowState.power], centroid[iso]] };
+      const show = (event) => showTip(event, (t) => { tipTitle(t, `${name(iso)}, ${flowState.year}`); tipRow(t, fmtFlow(v, flowState.layer), FLOW_WORDS[flowState.layer], color); });
+      arcs.append("path").attr("d", globePath(line)).attr("stroke", color).attr("stroke-opacity", 0.75).attr("stroke-width", w(v));
+      arcs.append("path").attr("d", globePath(line)).attr("stroke", "transparent").attr("stroke-width", Math.max(10, w(v) + 6))
+        .on("pointermove", show).on("pointerleave", hideTip);
+    }
+  }
+  function renderFlows() {
+    const data = flowData();
+    const who = flowState.power === "CHN" ? "China" : "the United States";
+    document.getElementById("flows-title").textContent = `Flows from ${who}`;
+    document.getElementById("flow-year-out").textContent = flowState.year;
+    const total = d3.sum(data, (d) => d[1]);
+    document.getElementById("flows-sub").textContent = data.length
+      ? `${FLOW_WORDS[flowState.layer]}, ${flowState.year}: ${data.length} largest destinations, ${fmtFlow(total, flowState.layer)} together. Top: ${data.slice(0, 3).map((d) => name(d[0])).join(", ")}.`
+      : `No ${FLOW_WORDS[flowState.layer].toLowerCase()} data for ${who} in ${flowState.year}${flowState.layer === "loans" ? " (Chinese loans only, 2000\u20132021)" : ""}.`;
+    drawGlobe();
+    const table = document.getElementById("flow-table");
+    table.replaceChildren();
+    const h = table.createTHead().insertRow();
+    ["#", "Country", FLOW_WORDS[flowState.layer]].forEach((t) => h.appendChild(el("th", { scope: "col" }, t)));
+    const b = table.createTBody();
+    data.forEach(([iso, v], i) => { const tr = b.insertRow(); tr.insertCell().textContent = i + 1; tr.insertCell().textContent = name(iso); tr.insertCell().textContent = fmtFlow(v, flowState.layer); });
+  }
+  const flowYear = document.getElementById("flow-year");
+  flowYear.value = flowState.year;
+  flowYear.addEventListener("input", () => { flowState.year = +flowYear.value; renderFlows(); });
+  document.getElementById("flow-layer").addEventListener("change", (e) => { flowState.layer = e.target.value; renderFlows(); });
+  document.querySelectorAll("#flow-power button").forEach((btn) => btn.addEventListener("click", () => {
+    flowState.power = btn.dataset.power;
+    flowState.rotate = flowState.power === "CHN" ? [-60, -20] : [80, -30];
+    document.querySelectorAll("#flow-power button").forEach((x) => x.setAttribute("aria-checked", String(x === btn)));
+    renderFlows();
+  }));
+
+  // ---------- bloc tracker (alluvial) ----------
+  function renderAlluvial() {
+    const B = findings.bloc_flows, cats = ["china", "neither", "us"];
+    const label = { china: "China's bloc", neither: "Neither", us: "US bloc" };
+    const col = { china: C.china, neither: C.axis, us: C.us };
+    const legend = document.getElementById("alluvial-legend");
+    legend.replaceChildren();
+    cats.forEach((c) => { const k = el("span", { class: "key" }); const sw = el("span", { class: "swatch-dot" }); sw.style.background = col[c]; k.append(sw, el("span", {}, label[c])); legend.appendChild(k); });
+    const svgEl = document.getElementById("alluvial-svg");
+    const W = widthOf(svgEl.parentNode), narrow = W < 560, H = 380, top = 24, bottom = 28, nodeW = 14, gap = 10;
+    const side = narrow ? 34 : 120;
+    const svg = d3.select(svgEl).attr("viewBox", `0 0 ${W} ${H}`).attr("height", H);
+    svg.selectAll("*").remove();
+    const years = B.snapshots;
+    const x = d3.scalePoint().domain(years).range([nodeW / 2 + side, W - nodeW / 2 - side]);
+    const maxTotal = d3.max(years, (y) => d3.sum(cats, (c) => B.counts[y][c] || 0));
+    const k = (H - top - bottom - gap * 2) / maxTotal;
+    const nodes = {};
+    years.forEach((y) => {
+      let y0 = top;
+      cats.forEach((c) => { const n = B.counts[y][c] || 0; nodes[`${y}-${c}`] = { y0, y1: y0 + n * k, out: y0, in: y0 }; y0 += n * k + gap; });
+    });
+    // ribbons, largest first so small ones stay on top
+    const links = B.links.slice().sort((a, b) => b.countries.length - a.countries.length);
+    const ribbons = svg.append("g");
+    for (const l of links) {
+      const s = nodes[`${l.from_year}-${l.from}`], t = nodes[`${l.to_year}-${l.to}`], h = l.countries.length * k;
+      const x0 = x(l.from_year) + nodeW / 2, x1 = x(l.to_year) - nodeW / 2, xm = (x0 + x1) / 2;
+      const a0 = s.out, b0 = t.in;
+      s.out += h; t.in += h;
+      const path = `M${x0},${a0}C${xm},${a0} ${xm},${b0} ${x1},${b0}L${x1},${b0 + h}C${xm},${b0 + h} ${xm},${a0 + h} ${x0},${a0 + h}Z`;
+      ribbons.append("path").attr("d", path).attr("fill", col[l.from]).attr("fill-opacity", l.from === l.to ? 0.18 : 0.42)
+        .on("pointermove", (event) => showTip(event, (tt) => {
+          tipTitle(tt, `${label[l.from]} ${l.from_year} \u2192 ${label[l.to]} ${l.to_year}`);
+          tipRow(tt, String(l.countries.length), l.countries.length === 1 ? "country" : "countries");
+          if (l.from !== l.to) { const n = document.createElement("div"); n.className = "t-title"; n.style.marginTop = "4px"; n.textContent = l.countries.map(name).join(", "); tt.appendChild(n); }
+        }))
+        .on("pointerleave", hideTip);
+    }
+    years.forEach((y) => {
+      cats.forEach((c) => {
+        const n = nodes[`${y}-${c}`];
+        if (n.y1 - n.y0 < 0.5) return;
+        svg.append("rect").attr("x", x(y) - nodeW / 2).attr("y", n.y0).attr("width", nodeW).attr("height", n.y1 - n.y0).attr("rx", 2).attr("fill", col[c]);
+        const count = B.counts[y][c];
+        const lx = y === years[0] ? x(y) - nodeW / 2 - 6 : x(y) + nodeW / 2 + 6;
+        svg.append("text").attr("x", lx).attr("y", (n.y0 + n.y1) / 2 + 4).attr("text-anchor", y === years[0] ? "end" : "start")
+          .attr("class", "ink").text((y === years[0] || y === years.at(-1)) && !narrow ? `${label[c]} ${count}` : String(count));
+      });
+      svg.append("text").attr("x", x(y)).attr("y", 14).attr("text-anchor", "middle").attr("class", "ink").style("font-weight", 600).text(y);
+    });
+  }
+
   // ---------- wiring ----------
   function syncYear() {
     mapYear.value = state.year; rankYear.value = state.year;
-    renderMap(); renderRanking(); renderProfile();
+    renderMap(); renderRanking(); renderProfile(); writeHash();
   }
   function renderAll() {
-    renderKpis(); renderMap(); renderRanking(); renderProfile(); renderNetwork();
+    renderKpis(); renderMap(); renderRanking(); renderProfile();
+    if (network) renderNetwork();
+    if (flows) renderFlows();
+    renderAlluvial();
     renderLoansVotes(); renderTaiwan(); renderBlocs(); renderRegions(); renderMethod();
   }
+  document.querySelectorAll("#map .seg button").forEach((x) => x.setAttribute("aria-checked", String(x.dataset.metric === state.metric)));
   renderAll();
+  for (const id of ["net-legend", "flows-sub"]) document.getElementById(id).textContent = "Loading\u2026";
+  Promise.all([get("data/network.json"), get("data/flows.json")]).then(([n, f]) => {
+    network = n; flows = f;
+    renderNetwork(); renderFlows();
+  });
+  window.addEventListener("hashchange", () => {
+    const before = JSON.stringify(state);
+    const h = new URLSearchParams(location.hash.slice(1));
+    const y = +h.get("year"), c = (h.get("country") || "").toUpperCase();
+    if (y >= 2000 && y <= 2024) state.year = y;
+    if (index[c]) state.country = c;
+    if (JSON.stringify(state) !== before) { profileSel.value = state.country; syncYear(); }
+  });
   let resizeTimer;
   window.addEventListener("resize", () => {
     clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(() => { renderProfile(); renderTaiwan(); renderRegions(); }, 150);
+    resizeTimer = setTimeout(() => { renderProfile(); renderTaiwan(); renderRegions(); renderAlluvial(); }, 150);
   });
 })().catch((err) => {
   const m = document.createElement("p");

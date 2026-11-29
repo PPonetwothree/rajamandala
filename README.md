@@ -6,20 +6,53 @@ Rajamandala is a **China Influence Index**. It scores about 190 countries from 0
 
 ## Dashboard
 
-**Live site: https://pponetwothree.github.io/rajamandala/** — world map with a year slider (China
-index, or China vs US), a sortable ranking, country profiles, the UN voting network and the
-headline findings. Light and dark themes; works on phones.
+**Live site: https://pponetwothree.github.io/rajamandala/**
 
-It is a static site in `web/` (plain HTML + D3, vendored so it needs no CDN) reading JSON
-exported from the pipeline. To refresh it after a rebuild:
+| View | What it shows |
+| --- | --- |
+| Map | China Influence Index or China-versus-US lean for any year, 2000-2024 |
+| Ranking | Every country with its 8 dimension scores and likely-rank range; filter by region and lean |
+| Country profile | Dimension scores, China and US scores over time, 2027 forecast, a what-if tool |
+| Voting network | Each country tied to its three closest UN voting partners, coloured by lean |
+| Flows globe | China's or the US's loans, trade, investment or arms as arcs from the source, by year |
+| Bloc tracker | Movement between China's voting bloc, the US bloc and neither, 2000-2024 |
+| Findings | The causal tests, the Taiwan switches, voting blocs, regional change |
+
+Links keep the view (e.g. `#country=KEN&year=2015&metric=relative`), so a copied address shares
+exactly what is on screen. Light and dark themes; works on phones.
+
+**Data for reuse**, served with the site:
+
+- `downloads/rajamandala_scores_2000_2024.csv` and `downloads/rajamandala_indicators_2000_2024.csv`
+- A static JSON API: `api/v1/countries.json` lists every country; `api/v1/countries/<ISO3>.json` has
+  its scores and indicators by year, likely-rank range, 2027 forecast and voting-bloc membership.
+  No server is needed: every number is precomputed, so plain files do the job an API service would.
+
+**Quality gates** (Phase 7), measured on the local build served with compression like GitHub Pages:
+
+| Check | Result |
+| --- | --- |
+| Lighthouse, desktop (performance / accessibility / best practices / SEO) | 100 / 100 / 100 / 100 |
+| Lighthouse, mobile | 98 / 100 / 100 / 100 |
+| Map on screen, 4G (9 Mbps) / slow 4G (1.6 Mbps) | 0.65 s / 2.07 s (target: under 3 s) |
+| Layout shift (CLS), desktop and phone | 0 |
+| Browser checks (`tests/e2e/dashboard.cjs`, 24 checks; CI on every push) | all pass |
+
+How: the network layout is computed during export rather than in the browser, network and flow
+data load after the map, chart space is reserved before drawing, D3 and the map are bundled
+with the site (no CDN), and text and link colours meet WCAG AA contrast in both themes.
+
+It is a static site in `web/` (plain HTML + D3) reading JSON exported from the pipeline:
 
 ```bash
 pip install -e ".[tools]"
-python tools/export_web.py          # writes web/data/*.json
-cd web && python -m http.server     # preview at http://localhost:8000
+python tools/export_web.py          # writes web/data, web/api and web/downloads
+python tools/serve.py 8000          # preview at http://localhost:8000 (gzip, like GitHub Pages)
+node tests/e2e/dashboard.cjs http://localhost:8000/   # needs Playwright (npm install playwright)
 ```
 
-Pushing changes under `web/` redeploys it through `.github/workflows/pages.yml`.
+Pushing changes under `web/` redeploys it (`.github/workflows/pages.yml`) and reruns the browser
+checks (`.github/workflows/e2e.yml`).
 
 ## The 8 dimensions
 
@@ -263,4 +296,5 @@ vote agreement.
   `docs/REVIEW_LOG.md`. Reproducibility: `bash tools/reproduce.sh <empty-dir>` rebuilds everything
   from raw data in a fresh environment, and `python tools/compare_outputs.py . <dir>/rajamandala`
   compares the results (see `docs/REPRODUCIBILITY.md`).
-- **Next:** Phase 7 (dashboard polish, an API if needed) and Phase 8 (paper, dataset DOI, launch).
+- **Phase 7 (dashboard):** done; see "Dashboard" above.
+- **Next, Phase 8:** the paper, a dataset DOI (Zenodo), a demo video and the launch.

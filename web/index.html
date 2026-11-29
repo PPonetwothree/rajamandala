@@ -9,27 +9,29 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <a class="skip" href="#main">Skip to content</a>
+  <noscript><p class="wrap note">This dashboard needs JavaScript. The data are also available as CSV files in <a href="downloads/">downloads/</a> and as JSON in <a href="api/v1/countries.json">api/v1/</a>.</p></noscript>
   <header class="site-header">
     <div class="wrap header-row">
       <div>
         <h1>Rajamandala <span class="sanskrit" lang="sa">राजमण्डल</span></h1>
         <p class="lede">The circle of states around China: an index of Chinese influence over every country, 2000&ndash;2024, compared like for like with the United States.</p>
       </div>
-      <button id="theme-toggle" class="ghost" type="button" aria-label="Switch colour theme">Theme</button>
+      <button id="theme-toggle" class="ghost" type="button">Dark theme</button>
     </div>
     <nav class="wrap tabs" aria-label="Sections">
-      <a href="#map">Map</a><a href="#ranking">Ranking</a><a href="#profile">Country</a><a href="#network">Network</a><a href="#findings">Findings</a><a href="#method">Method &amp; sources</a>
+      <a href="#map">Map</a><a href="#ranking">Ranking</a><a href="#profile">Country</a><a href="#network">Network</a><a href="#flows">Flows</a><a href="#blocs">Blocs</a><a href="#findings">Findings</a><a href="#method">Method &amp; sources</a>
     </nav>
   </header>
 
-  <main class="wrap">
+  <main class="wrap" id="main" tabindex="-1">
     <section class="kpis" id="kpis" aria-label="Headline figures"></section>
 
     <section id="map" class="card">
       <div class="card-head">
         <div>
           <h2 id="map-title">China Influence Index</h2>
-          <p class="sub" id="map-sub"></p>
+          <p class="sub" id="map-sub">2021. 0–100: how closely each country is tied to China across 8 dimensions. China itself is filled solid.</p>
         </div>
         <div class="controls">
           <div class="seg" role="radiogroup" aria-label="Measure">
@@ -52,6 +54,8 @@
         </div>
         <div class="controls">
           <label>Year <select id="rank-year"></select></label>
+          <label>Region <select id="rank-region"><option value="">All</option></select></label>
+          <label>Lean <select id="rank-lean"><option value="">All</option><option value="china">Closer to China</option><option value="us">Closer to the US</option></select></label>
           <label>Search <input type="search" id="rank-search" placeholder="Country"></label>
         </div>
       </div>
@@ -94,6 +98,40 @@
       <div class="net-wrap"><svg id="net-svg" role="img" aria-label="UN General Assembly voting network"></svg></div>
       <div class="legend" id="net-legend"></div>
       <p class="note" id="net-next"></p>
+    </section>
+
+    <section id="flows" class="card">
+      <div class="card-head">
+        <div>
+          <h2 id="flows-title">Flows from China</h2>
+          <p class="sub" id="flows-sub"></p>
+        </div>
+        <div class="controls">
+          <div class="seg" role="radiogroup" aria-label="Power" id="flow-power">
+            <button type="button" role="radio" data-power="CHN" aria-checked="true">China</button>
+            <button type="button" role="radio" data-power="USA" aria-checked="false">United States</button>
+          </div>
+          <label>Layer <select id="flow-layer">
+            <option value="loans">Loans</option><option value="trade">Trade</option>
+            <option value="investment">Investment (FDI stock)</option><option value="arms">Arms</option>
+          </select></label>
+          <label class="year-control">Year <input type="range" id="flow-year" min="2000" max="2024" step="1"> <output id="flow-year-out"></output></label>
+        </div>
+      </div>
+      <div class="globe-wrap"><svg id="globe-svg" role="img" aria-labelledby="flows-title flows-sub"></svg></div>
+      <p class="note">Drag to turn the globe. Arcs show the 40 largest destinations; width scales with value. The list below is the same data.</p>
+      <details class="table-view"><summary>Show the list</summary><div class="table-scroll"><table id="flow-table" class="data"></table></div></details>
+    </section>
+
+    <section id="blocs" class="card">
+      <div class="card-head">
+        <div>
+          <h2>Bloc tracker</h2>
+          <p class="sub">Which UN voting bloc each country sat in, and where it moved between snapshots. Hover a band to see the countries. The US bloc's size swings because Europe and Japan sometimes vote as a bloc of their own; since 2020 they vote with the US.</p>
+        </div>
+      </div>
+      <div class="legend" id="alluvial-legend"></div>
+      <div class="chart-box"><svg id="alluvial-svg" role="img" aria-label="Movement of countries between China's voting bloc, the US bloc and neither, 2000 to 2024"></svg></div>
     </section>
 
     <section id="findings" class="card">
@@ -144,6 +182,13 @@
           <p class="note">Source data remains under its owners' terms; this site publishes derived scores with attribution. Map: Natural Earth via world-atlas. Charts: D3.</p>
         </div>
       </div>
+      <h3>Download and reuse</h3>
+      <ul class="sources">
+        <li><a href="downloads/rajamandala_scores_2000_2024.csv" download>Scores, every country and year (CSV)</a></li>
+        <li><a href="downloads/rajamandala_indicators_2000_2024.csv" download>All indicators, every country and year (CSV)</a></li>
+        <li>JSON API: <a href="api/v1/countries.json">api/v1/countries.json</a> lists every country; <code>api/v1/countries/&lt;ISO3&gt;.json</code> holds its scores, indicators, likely-rank range, 2027 forecast and voting-bloc membership by year (e.g. <a href="api/v1/countries/PAK.json">PAK</a>).</li>
+        <li>Links to this page keep the view: country, year and map measure are stored in the address, so copying it shares exactly what you see.</li>
+      </ul>
       <p>Code, data pipeline and full write-ups: <a href="https://github.com/PPonetwothree/rajamandala">github.com/PPonetwothree/rajamandala</a>. <span id="generated"></span></p>
     </section>
   </main>

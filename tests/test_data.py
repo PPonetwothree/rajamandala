@@ -170,3 +170,16 @@ def test_validation_against_fbic():
     r = json.loads(v.read_text())
     assert r["fbic_level"]["2024"] > 0.6  # converges with the independent FBIC index
     assert r["accession_auc"] > 0.6
+
+
+def test_static_api_and_downloads_match_export():
+    web = ROOT / "web"
+    if not (web / "api" / "v1" / "countries.json").exists():
+        pytest.skip("dashboard data not exported")
+    listing = json.loads((web / "api" / "v1" / "countries.json").read_text())["countries"]
+    countries = json.loads((web / "data" / "countries.json").read_text())
+    assert {c["iso3"] for c in listing} == set(countries)
+    assert all((web / "api" / "v1" / c["url"]).exists() for c in listing)
+    scores = pd.read_csv(web / "downloads" / "rajamandala_scores_2000_2024.csv")
+    assert list(scores.columns[:5]) == ["iso3", "name", "region", "year", "score"]
+    assert not scores.duplicated(["iso3", "year"]).any()

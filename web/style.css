@@ -14,6 +14,7 @@
   --none: #dcdcdc;
   --accent-wash: rgba(236, 70, 71, 0.10);
   --focus: #257de0;
+  --link: #1b64be;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -31,6 +32,7 @@
     --none: #2a2a2a;
     --accent-wash: rgba(235, 98, 99, 0.14);
     --focus: #338ced;
+    --link: #6aabf1;
   }
 }
 :root[data-theme="dark"] {
@@ -48,6 +50,7 @@
   --none: #2a2a2a;
   --accent-wash: rgba(235, 98, 99, 0.14);
   --focus: #338ced;
+  --link: #6aabf1;
 }
 
 * { box-sizing: border-box; }
@@ -58,7 +61,7 @@ body {
   color: var(--ink);
   font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
 }
-a { color: var(--us); }
+a { color: var(--link); }
 .wrap { max-width: 1120px; margin: 0 auto; padding: 0 16px; }
 
 .site-header { background: var(--surface); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 5; }
@@ -181,3 +184,26 @@ table.data.compact th, table.data.compact td { white-space: normal; }
 .whatif-grid input[disabled] { opacity: 0.35; }
 .whatif-grid output { color: var(--ink-2); }
 .whatif-out { font-weight: 600; margin: 4px 0 8px; font-variant-numeric: tabular-nums; }
+
+.skip { position: absolute; left: -9999px; top: 8px; background: var(--surface); color: var(--ink); padding: 8px 12px; border-radius: 8px; z-index: 30; }
+.skip:focus { left: 8px; }
+main:focus { outline: none; }
+.globe-wrap { max-width: 600px; margin: 0 auto; touch-action: none; cursor: grab; }
+.globe-wrap svg { width: 100%; height: auto; display: block; }
+code { font-size: 13px; background: var(--accent-wash); padding: 1px 4px; border-radius: 4px; }
+
+/* Reserve space so the page does not jump as charts draw (layout shift) */
+.kpis { min-height: 149px; }
+#map-sub { min-height: 21px; }
+#map-legend { min-height: 34px; }
+#map-svg { aspect-ratio: 960 / 470; }
+#net-svg { aspect-ratio: 960 / 576; }
+#globe-svg { aspect-ratio: 1 / 1; }
+#alluvial-svg { min-height: 380px; }
+#dims-svg { min-height: 272px; }
+#lines-svg, #tw-svg { min-height: 220px; }
+#reg-svg { min-height: 250px; }
+#ranking .table-scroll { min-height: 520px; }
+@media (max-width: 760px) { .kpis { min-height: 330px; } #map-sub { min-height: 63px; } }
+
+#net-svg text, #globe-svg text { paint-order: stroke; stroke: var(--surface); stroke-width: 3px; stroke-linejoin: round; }
