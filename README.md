@@ -57,44 +57,69 @@ python analysis/04_taiwan_switches.py
 pytest
 ```
 
-## Data loaded so far (Phase 1)
+## Data sources (Phase 1)
 
 | Source | Gives | Years |
 | --- | --- | --- |
 | UN General Assembly voting (Voeten et al., Harvard Dataverse) | Vote agreement for every pair of countries | 2000-2024 |
-| AidData Global Chinese Development Finance 3.0 | 20,985 Chinese loans and grants | 2000-2021 |
+| AidData Global Chinese Development Finance 3.0 | 20,985 Chinese loans and grants; port and telecom projects | 2000-2021 |
+| AidData China's Global Public Diplomacy 3.0 | Political visits, media deals, students in China, Confucius Institutes | 2000-2024 (varies) |
 | UN Comtrade (public API) | China's and the US's trade with every partner | 2000-2024 |
 | SIPRI Arms Transfers Database | Major arms deliveries from China, the US and all suppliers | 2000-2024 |
-| World Bank WDI | GDP, merchandise trade, population, region | 2000-2024 |
+| World Bank WDI and International Debt Statistics | GDP, trade, population; public debt owed to China | 2000-2024 |
+| IMF Direct Investment Positions | FDI stock from China and from the US in every economy | 2009-2024 |
 | Memberships (`rajamandala/reference/memberships.csv`) | SCO, BRICS, AIIB, RCEP, FOCAC; NATO, major non-NATO allies | 2000-2025 |
 | Taiwan recognition (`rajamandala/reference/taiwan_recognition.csv`) | Every spell of recognizing Taipei | 2000-2025 |
+| NDU Chinese Military Diplomacy Database | Joint exercises with the PLA | **manual download** |
+| GDELT DOC API | Tone of each country's media coverage of China | **opt-in** |
 
-The two reference tables are built by `tools/make_reference.py` (needs the `tools` extra) from their source pages; every
-row carries its source URL. AIIB joining years are not on the source, so members are counted
-from the bank's founding (2016).
+The two reference tables are built by `tools/make_reference.py` (needs the `tools` extra) from
+their source pages; every row carries its source URL. AIIB joining years are not on the source,
+so members are counted from the bank's founding (2016).
 
-China index: 6 of 8 dimensions live (economic, financial, infrastructure, security, diplomatic,
-institutional). US index: the 4 with comparable data (economic, security, diplomatic,
-institutional). The network has 5 layers and 463,993 edges.
+**All 8 China dimensions are now live.** US index: the 5 with comparable data (economic,
+financial, security, diplomatic, institutional). The network has 5 layers and 463,993 edges.
+
+### Two sources need a step by hand
+
+- **Joint exercises (NDU).** The file sits behind a browser check that blocks scripts.
+  Download the Excel workbook from the supplementary files at
+  https://digitalcommons.ndu.edu/china-strategic-perspectives/19/ and save it as
+  `data/raw/ndu/ndu_military_diplomacy.xlsx`; the next build picks it up. NDU's terms: cite the
+  database, don't redistribute the raw file (it is git-ignored). The parser has not yet been run
+  on the real file, so check its output the first time.
+- **Media tone (GDELT).** GDELT rate-limits busy shared IPs (including the cloud environment
+  used to build this), so it is not part of the default download. From a machine with its own
+  IP: `python -c "from rajamandala.loaders import gdelt; gdelt.download()"` (about 70 minutes
+  per year of data).
+
+Until then those two indicators are empty and the security and soft-power dimensions rest on
+their other indicators.
+
+**Not available:** China's partnership tiers (no global country-year dataset exists; it would
+have to be built from Chinese foreign ministry announcements) and the AEI China Global
+Investment Tracker (now released only on request; IMF FDI data is used instead).
 
 ## Results so far
 
 All result files are in `analysis/results/`.
 
-**1. 2021 ranking** (6 dimensions; `ranking_2021.csv`). Pakistan, Tajikistan, Guinea, Cambodia
-and Senegal score highest. Russia is 9th, Iran 57th, India 70th, Australia 101st, the UK
-166th and the US 193rd of 213.
+**1. 2021 ranking** (all 8 dimensions; `ranking_2021.csv`). Pakistan, Cambodia, Guinea,
+Tajikistan and Côte d'Ivoire score highest. Russia is 26th, Brazil 51st, Australia 67th, India
+79th, Iran 92nd, the UK 145th and the US 147th of 213.
 
 **2. Do Chinese loans buy UN votes?** (`01_loans_and_votes.md`) Countries that borrow more from
 China vote more like China, but when a given country's borrowing rises its voting does not
 follow (country fixed effects, 135 countries, 2001-2021). This fits China lending to countries
 that are already aligned, rather than loans buying votes.
 
-**3. China vs US** (`03_china_vs_us.md`, same 4 dimensions for both). In 2024, 58% of 201
-countries sit closer to China than to the US. Sub-Saharan Africa tilts most to China; East
-Asia and the Pacific moved furthest toward China since 2012. Uzbekistan, Russia and Tajikistan
-shifted most toward China since 2000; new NATO members (Lithuania, Slovakia, Slovenia, Croatia)
-and newly designated US allies (Kuwait, Kenya, Qatar, Tunisia) shifted most toward the US.
+**3. China vs US** (`03_china_vs_us.md`, the same 6 indicators for both: trade both ways, FDI,
+arms share, UN votes, memberships). In 2024, 50% of 201 countries sit closer to China than to
+the US. Sub-Saharan Africa tilts most to China; East Asia and the Pacific moved furthest toward
+China since 2012. Uzbekistan, Tajikistan and Russia shifted most toward China since 2000; new
+NATO members (Lithuania, Slovakia) and newly designated US allies (Kuwait, Kenya, Qatar,
+Tunisia) shifted most toward the US. Changes over time use a trend score without FDI, which
+only starts in 2009.
 
 **4. Switching recognition from Taipei to Beijing** (`04_taiwan_switches.md`, 17 switches
 2003-2021). Switchers already voted slightly more like China before switching, and that did not
@@ -111,17 +136,26 @@ All four are descriptive or associational; Phase 5 adds the causal designs.
   are used as 0/1.
 - **Open ship registries** (Marshall Islands, Liberia, Panama) are kept in the data but left
   out of rankings: Chinese "exports" and "loans" there are mostly ships registered under their flag.
-- **Countries outside AidData** (high-income) get 0 Chinese development finance, flagged
-  in `aiddata_covered`.
+- **Countries outside AidData** (high-income) get 0 Chinese development finance, ports and
+  telecom projects, flagged in `aiddata_covered`.
 - **Countries not in SIPRI** imported no major arms: their arms shares are 0.
 - **New states** (Timor-Leste, Montenegro, Kosovo, South Sudan) have no rows before independence.
-- **Minimum data.** A China index score needs at least 4 dimensions with data; the
-  like-for-like China and US scores need 3 of 4.
-- **Trade is mirror data**: China (and the US) report both directions, so every country is
-  measured the same way.
+- **Minimum data.** A China index score needs at least 4 of 8 dimensions with data; the
+  like-for-like China and US scores need 3 of 5.
+- **Trade and FDI are mirror data** where possible: the investing or exporting power reports,
+  so every country is measured the same way. China's FDI mirror series starts in 2018; before
+  that, host-country reports are used (`fdi_from_china_source`).
+- **Proxies.** Ports = transport-sector AidData projects whose title names a port (place names
+  like Port Vila are excluded); only about 30 countries have any, so the infrastructure
+  dimension leans on the broader infrastructure count. Technology = AidData's
+  communications-sector projects (the "Digital Silk Road"), not Huawei contracts as such.
+- **Soft power measures China's effort, not its success**: visits, media deals, students and
+  Confucius Institutes per person. Large, open countries like the US score high on it.
+- **Coverage varies by year.** Each score uses whatever indicators exist that year (loans end
+  in 2021, visits cover 2010-2019, students 2010-2017). Compare countries within a year; for
+  trends use the like-for-like `relative_trend`.
 
 ## Status
 
-Phase 1: 7 sources loaded. Still to add: Chinese debt and FDI, ports, technology
-(Huawei/5G), joint exercises, high-level visits, soft power (Confucius Institutes, students,
-media tone). Next after that: Phase 2's data tests, then Phase 3's sensitivity analysis.
+Phase 1 is done except the two manual sources above. Next: Phase 2 (data tests and a data
+dictionary), then Phase 3 (sensitivity analysis: alternative weights and rank intervals).

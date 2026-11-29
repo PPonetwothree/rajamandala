@@ -20,10 +20,33 @@ INDICATORS = {
 }
 
 
+# International Debt Statistics (source 6): public and publicly guaranteed external debt
+# stock, owed to China (counterpart 730) and to all creditors (WLD)
+IDS_API = "https://api.worldbank.org/v2/sources/6/country/all/series/DT.DOD.DPPG.CD/counterpart-area"
+IDS_CREDITORS = {"730": "debt_to_china_usd", "WLD": "debt_external_ppg_usd"}
+
+
 def download(start: int = 2000, end: int = 2024) -> None:
     for code in INDICATORS:
         url = f"{API}/{code}?format=json&date={start}:{end}&per_page=20000"
         fetch(url, DIR / f"{code}.json")
+    years = ";".join(f"YR{y}" for y in range(start, end + 1))
+    for creditor in IDS_CREDITORS:
+        url = f"{IDS_API}/{creditor}/time/{years}?format=json&per_page=20000"
+        fetch(url, DIR / f"ids_DT.DOD.DPPG.CD_{creditor}.json")
+
+
+def load_debt() -> pd.DataFrame:
+    """Tidy: iso3, year, debt_to_china_usd, debt_external_ppg_usd (IDS reporters: ~120 LMICs)."""
+    frames = []
+    for creditor, name in IDS_CREDITORS.items():
+        d = json.loads((DIR / f"ids_DT.DOD.DPPG.CD_{creditor}.json").read_text())
+        rows = []
+        for r in d["source"]["data"]:
+            v = {x["concept"]: x["id"] for x in r["variable"]}
+            rows.append({"iso3": v["Country"], "year": int(v["Time"][2:]), name: r["value"]})
+        frames.append(pd.DataFrame(rows).set_index(["iso3", "year"]))
+    return pd.concat(frames, axis=1).reset_index()
 
 
 def load() -> pd.DataFrame:

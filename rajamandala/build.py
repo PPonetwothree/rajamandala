@@ -9,9 +9,10 @@ Outputs in data/processed/:
     index.parquet  per country-year:
         <dimension>          China dimension scores (0-1)
         score                China Influence Index, all available dimensions (0-100)
-        china_common         China score on the dimensions the US index also has (0-100)
-        us_common            US score on those same dimensions (0-100)
+        china_common         China score on the indicators that have a US counterpart (0-100)
+        us_common            US score on those counterpart indicators (0-100)
         relative             china_common - us_common  (-100 to 100; > 0 = closer to China)
+        relative_trend       the same without FDI (which starts in 2009), for changes over time
 """
 
 from __future__ import annotations
@@ -21,9 +22,9 @@ from pathlib import Path
 
 import pandas as pd
 
-from .dimensions import COMMON_DIMENSIONS, DIMENSIONS, US_DIMENSIONS, restrict
+from .dimensions import CHINA_LIKE_FOR_LIKE, DIMENSIONS, US_DIMENSIONS
 from .index import build_index
-from .loaders import ALL, aiddata, comtrade, sipri, unga, worldbank
+from .loaders import ALL, aiddata, aiddata_gpd, comtrade, gdelt, imf, ndu, sipri, unga, worldbank
 from .reference_data import membership_panel, taiwan_panel
 
 OUT = Path(__file__).resolve().parents[1] / "data" / "processed"
@@ -36,7 +37,9 @@ STATE_SINCE = {"TLS": 2002, "MNE": 2006, "XKX": 2008, "SSD": 2011}
 
 
 def _rolling_by_country(d: pd.DataFrame, col: str, window: int = ROLLING) -> pd.Series:
-    return d.groupby("iso3")[col].transform(lambda s: s.rolling(window, min_periods=1).sum())
+    """Rolling sum per country; rows must be sorted by iso3, year. Missing years stay missing."""
+    out = d.groupby("iso3")[col].transform(lambda s: s.rolling(window, min_periods=1).sum())
+    return out.where(d[col].notna())
 
 
 def aiddata_indicators(projects: pd.DataFrame, countries: pd.Index) -> pd.DataFrame:
@@ -49,12 +52,45 @@ def aiddata_indicators(projects: pd.DataFrame, countries: pd.Index) -> pd.DataFr
     grid = pd.MultiIndex.from_product([covered, years], names=["iso3", "year"]).to_frame(index=False)
 
     loans = projects[projects["flow_type"] == "Loan"].groupby(["iso3", "year"])["usd_nominal"].sum()
-    infra = projects[projects["infrastructure"]].groupby(["iso3", "year"]).size()
     g = grid.merge(loans.rename("loans_usd").reset_index(), how="left")
-    g = g.merge(infra.rename("infra_projects").reset_index(), how="left").fillna(0).sort_values(["iso3", "year"])
+    for flag, col in (("infrastructure", "infra_projects"), ("port", "ports_new"), ("telecom", "telecom_new")):
+        counts = projects[projects[flag]].groupby(["iso3", "year"]).size().rename(col).reset_index()
+        g = g.merge(counts, how="left")
+    g = g.fillna(0).sort_values(["iso3", "year"])
     g["loans_usd_5y"] = _rolling_by_country(g, "loans_usd")
     g["bri_projects"] = _rolling_by_country(g, "infra_projects")
+    g["port_projects"] = _rolling_by_country(g, "ports_new")
+    g["telecom_projects"] = _rolling_by_country(g, "telecom_new")
     return g[g["iso3"].isin(countries)]
+
+
+def public_diplomacy_indicators(gpd: pd.DataFrame) -> pd.DataFrame:
+    """Visits (3-year sums), media deals (5-year sums), students, Confucius Institutes."""
+    g = gpd.sort_values(["iso3", "year"]).copy()
+    g["political_visits"] = g[["inbound_political_visits", "outbound_political_visits"]].sum(axis=1, min_count=1)
+    g["high_level_visits"] = _rolling_by_country(g, "political_visits", window=3)
+    g["media_partnerships"] = _rolling_by_country(g, "content_sharing_partnerships")
+    return g[["iso3", "year", "high_level_visits", "media_partnerships", "inbound_students_to_china",
+              "confucius_institutes"]]
+
+
+def exercise_indicators(countries: pd.Index) -> pd.DataFrame:
+    """Joint exercises with the PLA, 5-year counts (empty until the NDU file is added by hand)."""
+    ex = ndu.load()
+    if ex.empty:
+        return pd.DataFrame(columns=["iso3", "year", "joint_exercises"])
+    ref = pd.read_csv(worldbank.REFERENCE, keep_default_na=False)
+    names = dict(zip(ref["name"], ref["iso3"])) | aiddata_gpd.NAMES
+    ex["iso3"] = ex["country"].map(names)
+    unmatched = sorted(set(ex.loc[ex["iso3"].isna(), "country"]))
+    if unmatched:
+        print("ndu: unmatched partner names:", unmatched)
+    ex = ex.dropna(subset=["iso3"]).groupby(["iso3", "year"])["joint_exercises"].sum().rename("ex_new").reset_index()
+    first = int(ex["year"].min())
+    grid = pd.MultiIndex.from_product([countries, range(first, max(YEARS) + 1)], names=["iso3", "year"]).to_frame(index=False)
+    g = grid.merge(ex, how="left").fillna(0).sort_values(["iso3", "year"])
+    g["joint_exercises"] = _rolling_by_country(g, "ex_new")
+    return g[["iso3", "year", "joint_exercises"]]
 
 
 def arms_indicators(arms: pd.DataFrame, countries: pd.Index) -> pd.DataFrame:
@@ -83,6 +119,10 @@ def build_panel(offline: bool = False) -> tuple[pd.DataFrame, pd.DataFrame]:
     votes = unga.load(start=min(YEARS))
     projects = aiddata.load()
     arms = sipri.load()
+    debt = worldbank.load_debt()
+    fdi = imf.load()
+    gpd = aiddata_gpd.load()
+    tone = gdelt.load()
 
     countries = pd.Index(sorted(set(wb["iso3"]) - {"CHN"}))
     regions = wb.drop_duplicates("iso3").set_index("iso3")["region"]
@@ -93,13 +133,20 @@ def build_panel(offline: bool = False) -> tuple[pd.DataFrame, pd.DataFrame]:
     panel = panel.merge(arms_indicators(arms, countries), how="left")
     panel = panel.merge(membership_panel(countries, YEARS, regions), how="left")
     panel = panel.merge(taiwan_panel(countries, YEARS)[["iso3", "year", "recognizes_prc"]], how="left")
+    panel = panel.merge(debt, how="left").merge(fdi, how="left")
+    panel = panel.merge(public_diplomacy_indicators(gpd), how="left")
+    panel = panel.merge(exercise_indicators(countries), how="left")
+    panel = panel.merge(tone[["iso3", "year", "media_tone"]], how="left")
 
     # AidData covers low- and middle-income countries only. Outside it, Chinese official
     # development finance is ~0, so fill 0 (flagged) within AidData's years.
     panel["aiddata_covered"] = panel["iso3"].isin(projects["iso3"].unique())
     in_years = panel["year"] <= AIDDATA_LAST_YEAR
-    for col in ("loans_usd_5y", "bri_projects"):
+    for col in ("loans_usd_5y", "bri_projects", "port_projects", "telecom_projects"):
         panel.loc[in_years & ~panel["aiddata_covered"], col] = 0.0
+    # Confucius Institutes: the list covers every institute, so a country absent from it has none
+    ci_years = panel["year"] >= 2004
+    panel.loc[ci_years, "confucius_institutes"] = panel.loc[ci_years, "confucius_institutes"].fillna(0)
     # Open ship registries: Chinese "exports" and "loans" there are mostly ships booked under
     # their flag, not influence. Kept in the data, excluded from rankings.
     panel["open_registry"] = panel["iso3"].isin(OPEN_REGISTRIES)
@@ -118,6 +165,12 @@ def build_panel(offline: bool = False) -> tuple[pd.DataFrame, pd.DataFrame]:
     panel["imports_from_us_share"] = (panel["us_exports_to"] / panel["merch_imports_usd"]).clip(upper=1)
     panel["exports_to_us_gdp"] = panel["us_imports_from"] / panel["gdp_usd"]
     panel["unga_vote_similarity_us"] = panel["us_vote_agree"]
+    panel["chinese_debt_share"] = panel["debt_to_china_usd"] / panel["debt_external_ppg_usd"].where(
+        panel["debt_external_ppg_usd"] > 0)
+    panel["chinese_fdi_gdp"] = panel["fdi_from_china_usd"] / panel["gdp_usd"]
+    panel["us_fdi_gdp"] = panel["fdi_from_us_usd"] / panel["gdp_usd"]
+    panel["students_in_china"] = panel["inbound_students_to_china"] / panel["population"] * 1e6
+    panel["confucius_per_million"] = panel["confucius_institutes"] / panel["population"] * 1e6
 
     edges = build_edges(trade_cn, projects, votes, arms)
     return panel, edges
@@ -146,13 +199,20 @@ def build_edges(trade: pd.DataFrame, projects: pd.DataFrame, votes: pd.DataFrame
 
 
 def build_scores(panel: pd.DataFrame) -> pd.DataFrame:
-    """China index needs >= 4 dimensions with data; the like-for-like China/US scores need 3 of 4."""
+    """China index needs >= 4 of 8 dimensions with data; the like-for-like scores need 3 of 5."""
     china = build_index(panel, spec=DIMENSIONS, min_dims=4)
-    china_c = build_index(panel, spec=restrict(DIMENSIONS, COMMON_DIMENSIONS), min_dims=3)
-    us_c = build_index(panel, spec=restrict(US_DIMENSIONS, COMMON_DIMENSIONS), min_dims=3)
+    china_c = build_index(panel, spec=CHINA_LIKE_FOR_LIKE, min_dims=3)
+    us_c = build_index(panel, spec=US_DIMENSIONS, min_dims=3)
     idx = china.merge(china_c[["iso3", "year", "score"]].rename(columns={"score": "china_common"}))
     idx = idx.merge(us_c[["iso3", "year", "score"]].rename(columns={"score": "us_common"}))
     idx["relative"] = idx["china_common"] - idx["us_common"]
+    # Trend version: only indicators available in every year (FDI starts in 2009), so changes
+    # over time are not driven by a dimension entering the formula.
+    trend = [d for d in US_DIMENSIONS if d != "financial"]
+    china_t = build_index(panel, spec={d: CHINA_LIKE_FOR_LIKE[d] for d in trend}, min_dims=3)
+    us_t = build_index(panel, spec={d: US_DIMENSIONS[d] for d in trend}, min_dims=3)
+    t = china_t[["iso3", "year", "score"]].merge(us_t[["iso3", "year", "score"]], on=["iso3", "year"])
+    idx = idx.merge(t.assign(relative_trend=t["score_x"] - t["score_y"])[["iso3", "year", "relative_trend"]])
     return idx
 
 

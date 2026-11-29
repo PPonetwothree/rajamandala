@@ -34,3 +34,30 @@ def test_open_registries_excluded():
 def test_cow_mapping():
     m = unga.cow_to_iso3()
     assert m[2] == "USA" and m[710] == "CHN" and m[770] == "PAK" and m[345] == "SRB"
+
+
+def test_port_projects_skip_port_city_names():
+    from rajamandala.loaders.aiddata import is_port_project
+
+    d = pd.DataFrame({
+        "sector": ["TRANSPORT AND STORAGE"] * 4 + ["HEALTH"],
+        "title": [
+            "China Eximbank loan for Hambantota Port Development Project",
+            "Loan for Farasol Mbega-Port-Gentil Road Project",
+            "Upgrade of Port Moresby ring road",
+            "Doraleh Multipurpose Port Project",
+            "Medical team to Port Vila hospital",
+        ],
+    })
+    assert is_port_project(d).tolist() == [True, False, False, True, False]
+
+
+@pytest.mark.skipif(not (unga.DIR.parent / "imf" / "dip_inward_from_CHN.csv").exists(), reason="raw IMF data not downloaded")
+def test_fdi_falls_back_to_host_reports_before_2018():
+    from rajamandala.loaders import imf
+
+    d = imf.load()
+    early = d[d["year"] == 2012]
+    assert early["fdi_from_china_usd"].notna().sum() > 80
+    assert set(early.dropna(subset=["fdi_from_china_usd"])["fdi_from_china_source"]) == {"host"}
+    assert (d.loc[d["year"] == 2020, "fdi_from_china_source"] == "mirror").any()

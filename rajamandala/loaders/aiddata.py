@@ -28,6 +28,7 @@ COLUMNS = {
     "Flow Class": "flow_class",
     "Infrastructure": "infrastructure",
     "Sector Name": "sector",
+    "Title": "title",
     "Funding Agencies": "funders",
     "Amount (Nominal USD)": "usd_nominal",
     "Amount (Constant USD 2021)": "usd_2021",
@@ -47,4 +48,18 @@ def load() -> pd.DataFrame:
     d = d[d["iso3"].astype(str).str.len() == 3]  # drop regional / multi-country rows
     d["year"] = d["year"].astype(int)
     d["infrastructure"] = d["infrastructure"].eq("Yes")
+    d["port"] = is_port_project(d)
+    d["telecom"] = d["sector"].eq("COMMUNICATIONS")
     return d.drop(columns=["for_aggregates"]).reset_index(drop=True)
+
+
+PORT_WORDS = r"\b(?:port|ports|harbou?r|seaport|container terminal|berths?|wharf|quay)\b"
+# capitals and cities named "Port ..." that are not port projects
+PORT_CITIES = r"port vila|port moresby|port louis|port-au-prince|port of spain|port harcourt|port-gentil|china harbou?r engineering"
+
+
+def is_port_project(d: pd.DataFrame) -> pd.Series:
+    """Transport-sector projects whose title names a port (a proxy for Chinese-built ports)."""
+    title = d["title"].fillna("").str.lower()
+    cleaned = title.str.replace(PORT_CITIES, "", regex=True)
+    return d["sector"].eq("TRANSPORT AND STORAGE") & cleaned.str.contains(PORT_WORDS, regex=True)

@@ -30,7 +30,7 @@ def main() -> None:
 
     change = (
         d[d["year"].isin([FIRST, LAST])]
-        .pivot_table(index="iso3", columns="year", values="relative")
+        .pivot_table(index="iso3", columns="year", values="relative_trend")
         .dropna()
     )
     change["shift"] = change[LAST] - change[FIRST]
@@ -38,15 +38,17 @@ def main() -> None:
 
     by_region = (
         d[d["year"].isin([FIRST, 2012, LAST])]
-        .groupby(["region", "year"])["relative"].mean().unstack().round(1)
+        .groupby(["region", "year"])["relative_trend"].mean().unstack().round(1)
         .sort_values(LAST, ascending=False)
     )
 
     lines = [
         "# China vs US influence",
         "",
-        f"Same 4 dimensions for both (economic, security, diplomatic, institutional). "
-        f"`relative` = China score - US score; > 0 means closer to China.",
+        "Same indicators for both powers: trade (2), FDI, arms share, UN vote agreement, "
+        "memberships. `relative` = China score - US score; > 0 means closer to China. "
+        "Region and shift tables use `relative_trend`, which leaves out FDI (data starts in "
+        "2009) so that changes over time compare like with like.",
         "",
         f"In {LAST}, **{tilt:.0%}** of {len(last)} countries sit closer to China than to the US.",
         "",
@@ -58,15 +60,15 @@ def main() -> None:
         "",
         last.tail(10).iloc[::-1][["iso3", "region", "china_common", "us_common", "relative"]].round(1).to_markdown(index=False),
         "",
-        "## Average relative score by region",
+        "## Average relative score by region (trend version)",
         "",
         by_region.to_markdown(),
         "",
-        f"## Biggest shifts toward China, {FIRST}-{LAST}",
+        f"## Biggest shifts toward China, {FIRST}-{LAST} (trend version)",
         "",
         change.head(10).round(1).reset_index().to_markdown(index=False),
         "",
-        f"## Biggest shifts toward the US, {FIRST}-{LAST}",
+        f"## Biggest shifts toward the US, {FIRST}-{LAST} (trend version)",
         "",
         change.tail(10).iloc[::-1].round(1).reset_index().to_markdown(index=False),
         "",

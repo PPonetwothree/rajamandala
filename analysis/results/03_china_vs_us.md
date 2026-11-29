@@ -1,79 +1,79 @@
 # China vs US influence
 
-Same 4 dimensions for both (economic, security, diplomatic, institutional). `relative` = China score - US score; > 0 means closer to China.
+Same indicators for both powers: trade (2), FDI, arms share, UN vote agreement, memberships. `relative` = China score - US score; > 0 means closer to China. Region and shift tables use `relative_trend`, which leaves out FDI (data starts in 2009) so that changes over time compare like with like.
 
-In 2024, **58%** of 201 countries sit closer to China than to the US.
+In 2024, **50%** of 201 countries sit closer to China than to the US.
 
 ## Closest to China, 2024
 
-| iso3   | region                |   china_common |   us_common |   relative |
-|:-------|:----------------------|---------------:|------------:|-----------:|
-| UZB    | Europe & Central Asia |           84.6 |         6.3 |       78.3 |
-| GIN    | Sub-Saharan Africa    |           88.8 |        13.4 |       75.4 |
-| MRT    | Sub-Saharan Africa    |           87.8 |        13.6 |       74.2 |
-| ZWE    | Sub-Saharan Africa    |           75.1 |         5.2 |       70   |
-| LAO    | East Asia & Pacific   |           87.8 |        18.2 |       69.6 |
-| ETH    | Sub-Saharan Africa    |           82.3 |        14.5 |       67.9 |
-| TZA    | Sub-Saharan Africa    |           84.5 |        17.5 |       67   |
-| RUS    | Europe & Central Asia |           83.9 |        17.2 |       66.7 |
-| KHM    | East Asia & Pacific   |           88.5 |        22.3 |       66.2 |
-| KGZ    | Europe & Central Asia |           68.6 |         6   |       62.7 |
+| iso3   | region                                            |   china_common |   us_common |   relative |
+|:-------|:--------------------------------------------------|---------------:|------------:|-----------:|
+| UZB    | Europe & Central Asia                             |           81.4 |         6.3 |       75.1 |
+| MRT    | Sub-Saharan Africa                                |           84.5 |        13.6 |       70.9 |
+| LAO    | East Asia & Pacific                               |           87.9 |        18.2 |       69.7 |
+| ETH    | Sub-Saharan Africa                                |           78.1 |        15   |       63.1 |
+| GIN    | Sub-Saharan Africa                                |           86.1 |        24.9 |       61.2 |
+| ZWE    | Sub-Saharan Africa                                |           74.7 |        14.3 |       60.4 |
+| MLI    | Sub-Saharan Africa                                |           64.7 |         5   |       59.8 |
+| IRN    | Middle East, North Africa, Afghanistan & Pakistan |           59.9 |         0.9 |       59   |
+| KGZ    | Europe & Central Asia                             |           72.8 |        14.3 |       58.5 |
+| SDN    | Sub-Saharan Africa                                |           60.6 |         3.9 |       56.7 |
 
 ## Closest to the US, 2024
 
 | iso3   | region                                            |   china_common |   us_common |   relative |
 |:-------|:--------------------------------------------------|---------------:|------------:|-----------:|
-| LTU    | Europe & Central Asia                             |           17.5 |        78.8 |      -61.3 |
-| MKD    | Europe & Central Asia                             |           20.6 |        74.6 |      -54   |
-| GBR    | Europe & Central Asia                             |           30.5 |        84.4 |      -53.9 |
-| CZE    | Europe & Central Asia                             |           23.3 |        76.6 |      -53.3 |
-| CAN    | North America                                     |           33.6 |        86.4 |      -52.8 |
-| SVK    | Europe & Central Asia                             |           23.6 |        75.9 |      -52.3 |
-| LVA    | Europe & Central Asia                             |           18.8 |        71   |      -52.1 |
-| ISR    | Middle East, North Africa, Afghanistan & Pakistan |           35.7 |        86.7 |      -51.1 |
-| NLD    | Europe & Central Asia                             |           34.9 |        85.2 |      -50.3 |
-| ITA    | Europe & Central Asia                             |           32.1 |        82.3 |      -50.1 |
+| LTU    | Europe & Central Asia                             |            7.9 |        70.2 |      -62.4 |
+| CAN    | North America                                     |           26.7 |        87.2 |      -60.5 |
+| GBR    | Europe & Central Asia                             |           26   |        85.9 |      -59.9 |
+| MKD    | Europe & Central Asia                             |            7.9 |        67.5 |      -59.6 |
+| BEL    | Europe & Central Asia                             |           21.3 |        80.6 |      -59.3 |
+| ISR    | Middle East, North Africa, Afghanistan & Pakistan |           28.2 |        86.8 |      -58.7 |
+| SVK    | Europe & Central Asia                             |           12.4 |        69.7 |      -57.3 |
+| CZE    | Europe & Central Asia                             |           15.8 |        72.7 |      -56.9 |
+| DEU    | Europe & Central Asia                             |           26.1 |        82.7 |      -56.6 |
+| ITA    | Europe & Central Asia                             |           22.4 |        77.8 |      -55.4 |
 
-## Average relative score by region
+## Average relative score by region (trend version)
 
 | region                                            |   2000 |   2012 |   2024 |
 |:--------------------------------------------------|-------:|-------:|-------:|
-| Sub-Saharan Africa                                |   32.9 |   37.6 |   37   |
-| South Asia                                        |   16.8 |   18.6 |   19.1 |
-| East Asia & Pacific                               |    3.4 |    4.9 |   16.7 |
-| Middle East, North Africa, Afghanistan & Pakistan |   18.3 |    3.9 |   14.7 |
-| Latin America & Caribbean                         |  -13.8 |   -6.5 |  -11.1 |
-| North America                                     |  -23.9 |  -24.2 |  -18.3 |
-| Europe & Central Asia                             |  -17.7 |  -19.1 |  -18.5 |
+| Sub-Saharan Africa                                |   29.5 |   33.9 |   33.2 |
+| South Asia                                        |   12.2 |   14   |   14.3 |
+| Middle East, North Africa, Afghanistan & Pakistan |   14.4 |   -0.7 |    9.8 |
+| East Asia & Pacific                               |   -2.8 |   -1.3 |    9.1 |
+| Latin America & Caribbean                         |  -15.7 |  -10   |  -17.3 |
+| Europe & Central Asia                             |  -28.9 |  -29.1 |  -28.6 |
+| North America                                     |  -39.5 |  -39.2 |  -35.1 |
 
-## Biggest shifts toward China, 2000-2024
-
-| iso3   |   2000 |   2024 |   shift |
-|:-------|-------:|-------:|--------:|
-| UZB    |   -6   |   78.3 |    84.3 |
-| RUS    |    9.8 |   66.7 |    56.8 |
-| TJK    |    7.7 |   58.7 |    51   |
-| BOL    |  -25.8 |   24   |    49.7 |
-| SEN    |    3.9 |   52.6 |    48.7 |
-| GIN    |   27.9 |   75.4 |    47.6 |
-| MWI    |  -11.5 |   33.9 |    45.4 |
-| KHM    |   22   |   66.2 |    44.1 |
-| GNQ    |   12.1 |   55.3 |    43.2 |
-| NRU    |  -30.5 |   12.2 |    42.7 |
-
-## Biggest shifts toward the US, 2000-2024
+## Biggest shifts toward China, 2000-2024 (trend version)
 
 | iso3   |   2000 |   2024 |   shift |
 |:-------|-------:|-------:|--------:|
-| KWT    |   44.7 |  -20.3 |   -64.9 |
-| KEN    |   57.9 |   -0.5 |   -58.5 |
-| LTU    |   -6.9 |  -61.3 |   -54.4 |
-| ZMB    |   76.8 |   29.1 |   -47.8 |
-| TUN    |   40.3 |   -5.7 |   -46   |
-| SVK    |   -6.4 |  -52.3 |   -45.9 |
-| SVN    |   -6.7 |  -49.4 |   -42.6 |
-| QAT    |   20.4 |  -21.1 |   -41.6 |
-| HRV    |   -1.7 |  -42.6 |   -40.8 |
-| CHE    |   14.2 |  -25.5 |   -39.6 |
+| UZB    |  -14.8 |   77.4 |    92.3 |
+| TJK    |    0.2 |   57.1 |    56.9 |
+| RUS    |    2.7 |   59.4 |    56.7 |
+| BOL    |  -32.1 |   23.5 |    55.6 |
+| GIN    |   23.1 |   72.7 |    49.7 |
+| GNQ    |    5.3 |   55   |    49.6 |
+| KGZ    |   14.5 |   62   |    47.5 |
+| AZE    |   -6   |   39.2 |    45.2 |
+| KHM    |   19.3 |   63.1 |    43.8 |
+| KAZ    |    2.7 |   46.2 |    43.5 |
+
+## Biggest shifts toward the US, 2000-2024 (trend version)
+
+| iso3   |   2000 |   2024 |   shift |
+|:-------|-------:|-------:|--------:|
+| KWT    |   43.1 |  -24.6 |   -67.7 |
+| KEN    |   54   |   -5.5 |   -59.5 |
+| LTU    |  -18.5 |  -73.4 |   -54.9 |
+| ZMB    |   74.6 |   22.7 |   -51.9 |
+| TUN    |   39.4 |   -9   |   -48.4 |
+| SVK    |  -17.4 |  -63.6 |   -46.1 |
+| QAT    |   19   |  -26.3 |   -45.3 |
+| HRV    |  -11.6 |  -54.3 |   -42.7 |
+| SVN    |  -17.8 |  -59.2 |   -41.5 |
+| TGO    |   43.6 |    4.3 |   -39.4 |
 
 Scores are percentile-based within each year, so they compare countries with each other, not absolute amounts of influence over time.
